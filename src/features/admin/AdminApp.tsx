@@ -2,7 +2,9 @@ import { Navigate, Route, Routes } from "react-router";
 import AdminAuthProvider from "./auth/AdminAuthProvider";
 import AdminLoginPage from "./auth/AdminLoginPage";
 import RequireAdmin from "./auth/RequireAdmin";
-import AdminHomePage from "./AdminHomePage";
+import ComingSoonPage from "./ComingSoonPage";
+import AdminLayout from "./layout/AdminLayout";
+import OverviewPage from "./overview/OverviewPage";
 
 // 관리자 화면 전체. App.tsx에서 lazy로 불러온다.
 export default function AdminApp() {
@@ -12,7 +14,16 @@ export default function AdminApp() {
         <Route path="/admin/login" element={<AdminLoginPage />} />
         {/* 여기 안의 화면은 관리자로 로그인해야 들어갈 수 있다. */}
         <Route element={<RequireAdmin />}>
-          <Route path="/admin" element={<AdminHomePage />} />
+          <Route element={<AdminLayout />}>
+            <Route path="/admin" element={<OverviewPage />} />
+            <Route path="/admin/guides" element={<ComingSoonPage />} />
+            <Route path="/admin/guides/:guideId" element={<ComingSoonPage />} />
+            <Route path="/admin/generations" element={<ComingSoonPage />} />
+            <Route path="/admin/feedbacks" element={<ComingSoonPage />} />
+            <Route path="/admin/users" element={<ComingSoonPage />} />
+            <Route path="/admin/error-logs" element={<ComingSoonPage />} />
+            <Route path="/admin/places" element={<ComingSoonPage />} />
+          </Route>
           <Route path="/admin/*" element={<Navigate to="/admin" replace />} />
         </Route>
       </Routes>

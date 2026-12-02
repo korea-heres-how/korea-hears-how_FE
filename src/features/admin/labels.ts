@@ -1,0 +1,27 @@
+import type { IconName } from "./components/icons";
+import type { ErrorSeverity, FeedbackType, GenerationStatus, GuideStatus, Tone } from "./types";
+
+// 상태값별 화면 문구와 색. 개요와 각 탭이 같은 값을 쓴다.
+export const GUIDE_STATUS: Record<GuideStatus, { label: string; tone: Tone }> = {
+  PENDING: { label: "검수 대기", tone: "beige" },
+  APPROVED: { label: "승인됨", tone: "green" },
+  REJECTED: { label: "반려됨", tone: "red" },
+};
+
+export const GENERATION_STATUS: Record<GenerationStatus, { label: string; tone: Tone }> = {
+  REQUESTED: { label: "진행 중", tone: "beige" },
+  SUCCESS: { label: "성공", tone: "green" },
+  FAILED: { label: "실패", tone: "red" },
+};
+
+export const FEEDBACK_TYPE: Record<FeedbackType, { label: string; icon: IconName }> = {
+  GUIDE: { label: "가이드", icon: "book" },
+  CHATBOT: { label: "챗봇", icon: "robot" },
+  SIGN: { label: "안내문", icon: "document" },
+};
+
+export const ERROR_SEVERITY: Record<ErrorSeverity, { label: string; tone: Tone; icon: IconName }> = {
+  CRITICAL: { label: "심각", tone: "red", icon: "alarm" },
+  WARNING: { label: "주의", tone: "beige", icon: "info" },
+  INFO: { label: "정보", tone: "gray", icon: "info" },
+};

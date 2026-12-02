@@ -3,6 +3,8 @@
 /* 앱 전체 기본 글꼴: Pretendard (font-sans를 덮어써서 모든 텍스트에 적용된다) */
 @theme {
   --font-sans: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, system-ui, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+  /* 관리자 화면 큰 제목 글꼴 */
+  --font-admin-serif: "Noto Serif KR", "Nanum Myeongjo", AppleMyungjo, Batang, serif;
 }
 
 /*
