@@ -1,9 +1,12 @@
-import { useCallback, useState } from 'react'
+import { lazy, Suspense, useCallback, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router'
 import AppRouter from './app/AppRouter'
 import { AUTH_PATHS } from './app/paths'
 import Nav from './components/Nav'
 import SplashPage from './features/splash/SplashPage'
+
+// 관리자 화면은 /admin에 들어갈 때만 내려받는다. (일반 사용자는 받지 않음)
+const AdminApp = lazy(() => import('./features/admin/AdminApp'))
 
 // 이 탭에서 스플래시를 이미 봤는지. 새로고침하면 유지되고, 탭을 새로 열면 지워진다.
 const SPLASH_SEEN_KEY = 'splashSeen'
@@ -32,6 +35,15 @@ function App() {
     setShowSplash(false)
     navigate('/login', { replace: true })
   }, [navigate])
+
+  // 관리자 화면: 스플래시와 하단 Nav 없이 따로 그린다.
+  if (pathname === '/admin' || pathname.startsWith('/admin/')) {
+    return (
+      <Suspense fallback={null}>
+        <AdminApp />
+      </Suspense>
+    )
+  }
 
   const isAuthPage = AUTH_PATHS.includes(pathname)
 

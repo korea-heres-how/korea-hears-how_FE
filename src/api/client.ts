@@ -53,13 +53,24 @@ export function setUnauthorizedHandler(handler: (() => void) | null) {
   onUnauthorized = handler;
 }
 
-type RequestOptions = {
+export type RequestOptions = {
   method?: "GET" | "POST" | "PATCH" | "PUT" | "DELETE";
   body?: unknown; // 객체는 JSON으로, FormData는 그대로 보낸다
   query?: Record<string, string | number | boolean | undefined>;
 };
 
-export async function apiRequest<T>(path: string, options: RequestOptions = {}): Promise<T> {
+// 어떤 토큰을 붙일지, 그 토큰으로 401이 오면 무엇을 할지. 사용자와 관리자가 서로 섞이지 않게 따로 받는다.
+type RequestAuth = {
+  token: string | null;
+  onUnauthorized?: () => void;
+};
+
+// 사용자 API 요청. 관리자 API는 api/admin/client.ts의 adminRequest를 쓴다.
+export function apiRequest<T>(path: string, options: RequestOptions = {}): Promise<T> {
+  return sendRequest<T>(path, options, { token: accessToken, onUnauthorized: () => onUnauthorized?.() });
+}
+
+export async function sendRequest<T>(path: string, options: RequestOptions, auth: RequestAuth): Promise<T> {
   const { method = "GET", body, query } = options;
 
   let url = `${BASE_URL}${path}`;
@@ -73,7 +84,7 @@ export async function apiRequest<T>(path: string, options: RequestOptions = {}):
   }
 
   const headers: Record<string, string> = {};
-  if (accessToken) headers.Authorization = `Bearer ${accessToken}`;
+  if (auth.token) headers.Authorization = `Bearer ${auth.token}`;
 
   let requestBody: BodyInit | undefined;
   if (body instanceof FormData) {
@@ -104,7 +115,7 @@ export async function apiRequest<T>(path: string, options: RequestOptions = {}):
   if (!res.ok || !json || json.success === false) {
     const error = new ApiError(res.status, json?.code ?? "UNKNOWN", json?.message ?? `요청에 실패했어요 (${res.status})`);
     if (import.meta.env.DEV) console.warn(`[api] ${method} ${path} → ${res.status} ${error.code}: ${error.message}`);
-    if (res.status === 401 && accessToken) onUnauthorized?.();
+    if (res.status === 401 && auth.token) auth.onUnauthorized?.();
     throw error;
   }
 

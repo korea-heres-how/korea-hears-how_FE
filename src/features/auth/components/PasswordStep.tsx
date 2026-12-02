@@ -17,7 +17,12 @@ import SignupLink from "./SignupLink";
 const size = (px: number) => `min(${px / 16}rem, ${px}px)`;
 
 type PasswordStepProps = {
+  // 앞 단계에서 입력한 이메일 (관리자 로그인에서는 아이디)
   email: string;
+  // 뒤로 가기 버튼 문구. 없으면 "이메일 다시 입력"
+  backLabel?: string;
+  // 비밀번호 찾기·회원가입 링크를 보여줄지. 관리자 로그인에서는 숨긴다.
+  showLinks?: boolean;
   onBack: () => void;
   // 로그인 시도. 실패하면 오류를 던진다.
   onLogin: (password: string) => Promise<void>;
@@ -26,6 +31,8 @@ type PasswordStepProps = {
 // 로그인 2단계: 비밀번호 입력
 export default function PasswordStep({
   email,
+  backLabel,
+  showLinks = true,
   onBack,
   onLogin,
 }: PasswordStepProps) {
@@ -58,7 +65,7 @@ export default function PasswordStep({
         className="flex items-center gap-[min(0.25rem,4px)] text-[min(0.78125rem,12.5px)] leading-[min(1.171875rem,18.75px)] font-medium text-[rgba(43,33,24,0.8)]"
       >
         <img src={back} alt="" style={{ width: size(16), height: size(15) }} />
-        {t("이메일 다시 입력", "Change email")}
+        {backLabel ?? t("이메일 다시 입력", "Change email")}
       </button>
 
       <h1 className={`pt-[min(1.25rem,20px)] ${titleClassName}`}>
@@ -120,16 +127,20 @@ export default function PasswordStep({
         </div>
       </form>
 
-      <div className="flex justify-center pt-[min(1rem,16px)]">
-        <Link
-          to="/find-password"
-          className="text-[min(0.78125rem,12.5px)] leading-[min(1.171875rem,18.75px)] font-medium text-[rgba(43,33,24,0.8)] underline"
-        >
-          {t("비밀번호를 잊으셨나요?", "Forgot your password?")}
-        </Link>
-      </div>
+      {showLinks && (
+        <>
+          <div className="flex justify-center pt-[min(1rem,16px)]">
+            <Link
+              to="/find-password"
+              className="text-[min(0.78125rem,12.5px)] leading-[min(1.171875rem,18.75px)] font-medium text-[rgba(43,33,24,0.8)] underline"
+            >
+              {t("비밀번호를 잊으셨나요?", "Forgot your password?")}
+            </Link>
+          </div>
 
-      <SignupLink />
+          <SignupLink />
+        </>
+      )}
     </div>
   );
 }
