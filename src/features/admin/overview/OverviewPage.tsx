@@ -29,6 +29,7 @@ export default function OverviewPage() {
   return (
     <div className="flex flex-col gap-[24px]">
       <PageHeader
+        size="lg"
         eyebrow={formatToday()}
         title={`안녕하세요, ${loginId || "관리자"}님`}
         description={`지금 불러온 목록 기준으로 검수 대기 ${pending.length}건${canSeeErrors ? `, 심각 오류 ${criticalCount}건` : ""}이 있습니다.`}

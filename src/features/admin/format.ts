@@ -8,6 +8,13 @@ export function formatRelative(iso: string, now = Date.now()) {
   return `${Math.floor(hours / 24)}일 전`;
 }
 
+// "2026.12.02 09:12"
+export function formatDateTime(iso: string) {
+  const d = new Date(iso);
+  const two = (n: number) => String(n).padStart(2, "0");
+  return `${d.getFullYear()}.${two(d.getMonth() + 1)}.${two(d.getDate())} ${two(d.getHours())}:${two(d.getMinutes())}`;
+}
+
 // "12.02 (수)"
 export function formatToday(date = new Date()) {
   const month = String(date.getMonth() + 1).padStart(2, "0");

@@ -11,6 +11,8 @@ export type ErrorSeverity = "CRITICAL" | "WARNING" | "INFO";
 export type GuideSummary = {
   id: number;
   placeName: string;
+  placeId: string;
+  region: string; // 서울 종로구
   language: string; // 화면에 보여줄 언어 이름 (한국어, English)
   version: number;
   status: GuideStatus;
