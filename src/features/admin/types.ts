@@ -45,3 +45,27 @@ export type ErrorLogSummary = {
   message: string;
   occurredAt: string;
 };
+
+// 가이드 본문: 요약 + 섹션들
+export type GuideContentValue = {
+  summary: string;
+  sections: { id: string; title: string; body: string }[];
+};
+
+export type ReviewDecision = "APPROVED" | "REJECTED";
+// 이력에 남는 동작. SUPERSEDED는 새 승인본이 나와 교체된 경우
+export type ReviewAction = ReviewDecision | "EDIT" | "SUPERSEDED";
+
+export type ReviewRecord = {
+  id: number;
+  action: ReviewAction;
+  version: number;
+  comment: string;
+  reviewerName: string;
+  reviewedAt: string;
+};
+
+export type GuideDetail = Omit<GuideSummary, "summary"> & {
+  content: GuideContentValue;
+  history: ReviewRecord[]; // 최신이 앞
+};

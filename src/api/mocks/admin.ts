@@ -2,6 +2,7 @@ import type {
   ErrorLogSummary,
   FeedbackSummary,
   GenerationSummary,
+  GuideDetail,
   GuideSummary,
 } from "../../features/admin/types";
 
@@ -48,3 +49,34 @@ export const mockErrorLogs: ErrorLogSummary[] = [
   { id: 5, severity: "WARNING", code: "ROW_VERSION_CONFLICT", message: "Review rejected because rowVersion was stale.", occurredAt: hoursAgo(26) },
   { id: 6, severity: "CRITICAL", code: "UPSTREAM_429", message: "LLM provider returned 429, retry queue saturated.", occurredAt: hoursAgo(43) },
 ];
+
+const gyeongbokgungSections = [
+  { id: "intro", title: "이곳은 어떤 곳인가요", body: "경복궁은 1395년에 세워진 조선의 첫 번째 궁궐입니다. 지금은 담장 너머로 북악산 능선이 그대로 보여 사진 찍기 좋은 장소로도 잘 알려져 있습니다." },
+  { id: "spots", title: "꼭 봐야 할 세 곳", body: "근정전의 넓은 마당, 연못 위에 떠 있는 경회루, 그리고 향원정으로 이어지는 다리입니다. 오전에는 근정전이, 오후에는 경회루가 빛을 잘 받습니다." },
+  { id: "info", title: "이용 안내", body: "화요일은 휴무입니다. 한복을 입으면 입장료가 면제되고, 마지막 입장은 관람 종료 1시간 전까지입니다." },
+];
+
+// 가이드 상세 예시. 경복궁만 PDF 내용이고 나머지는 자리만 채운 글이다.
+export function getMockGuideDetail(id: number): GuideDetail | null {
+  const found = mockGuides.find((g) => g.id === id);
+  if (!found) return null;
+  const { summary, ...rest } = found;
+  const isGyeongbokgung = id === 1042;
+  return {
+    ...rest,
+    content: {
+      summary: summary || `${found.placeName} 가이드의 예시 요약입니다.`,
+      sections: isGyeongbokgung
+        ? gyeongbokgungSections
+        : gyeongbokgungSections.map((s) => ({ ...s, body: `${found.placeName} 가이드의 예시 본문입니다.` })),
+    },
+    history: isGyeongbokgung
+      ? [
+          { id: 2, action: "REJECTED", version: 2, comment: "3번 섹션의 휴무 안내가 계절별로 다릅니다. 공식 안내 기준으로 다시 확인해주세요.", reviewerName: "관리자 김민재", reviewedAt: hoursAgo(23) },
+          { id: 1, action: "APPROVED", version: 1, comment: "동선 설명이 자연스럽습니다.", reviewerName: "관리자 김민재", reviewedAt: hoursAgo(53) },
+        ]
+      : found.status === "PENDING"
+        ? []
+        : [{ id: 1, action: found.status, version: found.version, comment: "예시 검수 의견입니다.", reviewerName: "관리자 김민재", reviewedAt: found.updatedAt }],
+  };
+}
