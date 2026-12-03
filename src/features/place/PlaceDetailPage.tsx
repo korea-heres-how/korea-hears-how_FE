@@ -15,8 +15,11 @@ import { DEFAULT_PLACE_IMAGE, showDefaultOnError } from "../../components/placeI
 import { useLanguage, useT } from "../../contexts/language";
 import { useCategoryLabel } from "../../contexts/labels";
 import { myDistanceText, useMyLocation } from "../map/components/useMyLocation";
-import ComingSoon from "./components/ComingSoon";
+import GuideLoadView from "./components/GuideLoadView";
+import GuideTab from "./components/GuideTab";
 import InfoTab from "./components/InfoTab";
+import PhrasesTab from "./components/PhrasesTab";
+import { usePlaceGuide, usePlacePhrases } from "./usePlaceGuide";
 
 const size = (px: number) => `min(${px / 16}rem, ${px}px)`;
 
@@ -43,6 +46,8 @@ export default function PlaceDetailPage() {
   const { language } = useLanguage();
   const categoryLabel = useCategoryLabel();
   const myLocation = useMyLocation();
+  const guide = usePlaceGuide(id, language);
+  const phrases = usePlacePhrases(id, language);
   const [detail, setDetail] = useState<PlaceDetail | null>(null);
   const [imageUrl, setImageUrl] = useState<string>();
   const [failed, setFailed] = useState(false);
@@ -130,6 +135,8 @@ export default function PlaceDetailPage() {
     );
   }
   if (!detail) return null;
+
+  const keyPoints = guide.status === "done" ? (guide.data?.keyPoints ?? []) : [];
 
   // 큰 이름은 고른 언어, 작은 이름은 다른 언어
   const [mainTitle, subTitle] = language === "en" ? [detail.titleEn, detail.title] : [detail.title, detail.titleEn];
@@ -231,8 +238,23 @@ export default function PlaceDetailPage() {
                 </p>
               </div>
             </div>
-            {/* 서버는 아직 장소별 3가지를 주지 않아서, 분류별 예절 한 문장을 보여준다. 그것도 없으면 "준비 중". */}
-            {detail.etiquette ? (
+            {/* 가이드의 핵심 항목. 가이드가 없으면 분류별 예절 한 문장, 그것도 없으면 "준비 중". 불러오는 동안은 비워 둔다. */}
+            {guide.status === "loading" ? null : keyPoints.length > 0 ? (
+              <ul className="flex flex-col gap-[min(0.5rem,8px)] pt-[min(0.75rem,12px)]">
+                {keyPoints.map(({ itemId, title, description }) => (
+                  <li
+                    key={itemId}
+                    className="flex gap-[min(0.5rem,8px)] text-[min(0.8125rem,13px)] leading-[min(1.117rem,17.875px)] text-[#2B2118]"
+                  >
+                    <span className="mt-[min(0.4375rem,7px)] size-[min(0.25rem,4px)] shrink-0 rounded-full bg-[#E07A5F]" />
+                    <div>
+                      <p>{title}</p>
+                      {description && <p className="text-[rgba(43,33,24,0.55)]">{description}</p>}
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            ) : detail.etiquette ? (
               <p className="pt-[min(0.75rem,12px)] text-[min(0.8125rem,13px)] leading-[min(1.117rem,17.875px)] text-[#2B2118]">
                 {detail.etiquette}
               </p>
@@ -279,9 +301,8 @@ export default function PlaceDetailPage() {
         </div>
 
         <div className="pt-[min(1.25rem,20px)]">
-          {/* [임시] 행동 가이드·현장 한국어는 서버가 아직 미제공이라 "준비 중" 안내를 보여준다.
-              서버가 주면 components/GuideTab, PhrasesTab으로 바꾼다. */}
-          {(tab === "guide" || tab === "phrases") && <ComingSoon />}
+          {tab === "guide" && <GuideLoadView load={guide}>{(data) => <GuideTab guide={data} />}</GuideLoadView>}
+          {tab === "phrases" && <GuideLoadView load={phrases}>{(data) => <PhrasesTab detail={data} />}</GuideLoadView>}
           {tab === "info" && <InfoTab detail={detail} />}
         </div>
 

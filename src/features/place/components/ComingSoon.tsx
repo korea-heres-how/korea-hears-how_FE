@@ -1,6 +1,6 @@
 import { useT } from "../../../contexts/language";
 
-// 서버가 아직 내용을 주지 않는 탭·섹션에 넣는 "준비 중" 안내
+// 공개된 가이드가 없는 장소의 탭에 넣는 "준비 중" 안내
 export default function ComingSoon({ className = "" }: { className?: string }) {
   const t = useT();
   return (

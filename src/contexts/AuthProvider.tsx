@@ -3,6 +3,7 @@ import { login as loginApi } from "../api/auth/login";
 import { logoutApi } from "../api/auth/logout";
 import type { LoginResult } from "../api/auth/types";
 import { setAccessToken, setUnauthorizedHandler } from "../api/client";
+import { clearGuideFeedbackSent } from "../api/feedbackSent";
 import { AuthContext } from "./auth";
 import { clearSavedPhrases, setSavedPhrasesOwner } from "./savedPhrases";
 
@@ -31,6 +32,8 @@ export default function AuthProvider({ children }: { children: ReactNode }) {
     const result = await loginApi(email, password);
     setAccessToken(result.accessToken);
     setSavedPhrasesOwner(result.email);
+    // 로그아웃 없이 탭만 닫았던 다른 계정의 기록이 남아 있을 수 있다.
+    clearGuideFeedbackSent();
     try {
       sessionStorage.setItem(STORAGE_KEY, JSON.stringify(result));
     } catch {
@@ -43,6 +46,7 @@ export default function AuthProvider({ children }: { children: ReactNode }) {
     setAccessToken(null);
     // 기기에 저장해 둔 표현 보관함도 지운다. (다른 사람이 같은 기기로 로그인할 수 있어서)
     clearSavedPhrases();
+    clearGuideFeedbackSent();
     try {
       sessionStorage.removeItem(STORAGE_KEY);
     } catch {

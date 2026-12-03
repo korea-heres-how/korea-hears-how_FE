@@ -1,26 +1,23 @@
 import { useState } from "react";
-import type { Phrase } from "../../../api/phrases";
+import type { PlacePhrases } from "../../../api/place/types";
 import PhraseCard from "../../../components/PhraseCard";
 import { useT } from "../../../contexts/language";
+import ComingSoon from "./ComingSoon";
+import GuideNotice from "./GuideNotice";
 
 type Mode = "hear" | "say";
 
 // 관광지 상세 "현장 한국어" 탭: 들을 수 있는 말 / 내가 할 말 전환 + 공통 표현 카드.
 // 전환 버튼 아이콘은 반대색 파일이 아직 없어서 빼 두었다.
-// 현장 한국어 내용. 서버(korean_phrases)가 아직 미제공이라 형식이 정해지면 맞춰 바꾼다.
-export type PlacePhrases = {
-  phrasesHear: Phrase[]; // 들을 수 있는 말
-  phrasesSay: Phrase[]; // 내가 할 말
-};
-
-// [임시] 서버가 현장 한국어를 주기 전까지는 상세 화면에서 이 탭 대신 "준비 중" 안내를 보여준다.
 export default function PhrasesTab({ detail }: { detail: PlacePhrases }) {
   const t = useT();
   const [mode, setMode] = useState<Mode>("say");
-  const phrases = mode === "say" ? detail.phrasesSay : detail.phrasesHear;
+  const phrases = mode === "say" ? detail.say : detail.hear;
+  if (detail.say.length + detail.hear.length === 0) return <ComingSoon />;
 
   return (
     <div>
+      <GuideNotice isReviewed={detail.isReviewed} notice={detail.notice} />
       <div className="flex gap-[min(0.25rem,4px)] rounded-[min(0.5rem,8px)] bg-[rgba(43,33,24,0.05)] p-[min(0.25rem,4px)]">
         <ModeButton
           label={t("들을 수 있는 말", "You might hear")}
