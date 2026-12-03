@@ -1,5 +1,5 @@
 import type { IconName } from "./components/icons";
-import type { ErrorSeverity, FeedbackType, GenerationStatus, GuideStatus, ReviewAction, Tone } from "./types";
+import type { ErrorSeverity, FeedbackType, GenerationStatus, GuideStatus, LoginType, ReviewAction, Tone, UserStatus } from "./types";
 
 // 상태값별 화면 문구와 색. 개요와 각 탭이 같은 값을 쓴다.
 export const GUIDE_STATUS: Record<GuideStatus, { label: string; tone: Tone }> = {
@@ -32,3 +32,10 @@ export const ERROR_SEVERITY: Record<ErrorSeverity, { label: string; tone: Tone; 
   WARNING: { label: "주의", tone: "beige", icon: "info" },
   INFO: { label: "정보", tone: "gray", icon: "info" },
 };
+
+export const USER_STATUS: Record<UserStatus, { label: string; tone: Tone }> = {
+  ACTIVE: { label: "활성", tone: "green" },
+  DELETED: { label: "탈퇴", tone: "gray" },
+};
+
+export const LOGIN_TYPE: Record<LoginType, string> = { EMAIL: "이메일", GOOGLE: "Google", APPLE: "Apple" };

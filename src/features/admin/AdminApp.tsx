@@ -8,6 +8,7 @@ import GuideDetailPage from "./guides/GuideDetailPage";
 import GuideListPage from "./guides/GuideListPage";
 import AdminLayout from "./layout/AdminLayout";
 import OverviewPage from "./overview/OverviewPage";
+import UserListPage from "./users/UserListPage";
 
 // 관리자 화면 전체. App.tsx에서 lazy로 불러온다.
 export default function AdminApp() {
@@ -23,7 +24,7 @@ export default function AdminApp() {
             <Route path="/admin/guides/:guideId" element={<GuideDetailPage />} />
             <Route path="/admin/generations" element={<GenerationListPage />} />
             <Route path="/admin/feedbacks" element={<ComingSoonPage />} />
-            <Route path="/admin/users" element={<ComingSoonPage />} />
+            <Route path="/admin/users" element={<UserListPage />} />
             <Route path="/admin/error-logs" element={<ComingSoonPage />} />
             <Route path="/admin/places" element={<ComingSoonPage />} />
           </Route>

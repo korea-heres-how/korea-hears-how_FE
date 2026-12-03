@@ -74,3 +74,21 @@ export type GuideDetail = Omit<GuideSummary, "summary"> & {
   content: GuideContentValue;
   history: ReviewRecord[]; // 최신이 앞
 };
+
+export type UserStatus = "ACTIVE" | "DELETED";
+export type LoginType = "EMAIL" | "GOOGLE" | "APPLE";
+
+export type UserSummary = {
+  id: number;
+  name: string;
+  email: string;
+  language: string;
+  country: string;
+  status: UserStatus;
+  loginType: LoginType;
+  emailVerified: boolean;
+  favoriteCount: number;
+  joinedAt: string;
+  lastActiveAt: string;
+  deletedAt: string | null;
+};
