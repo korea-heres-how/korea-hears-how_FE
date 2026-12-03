@@ -11,6 +11,7 @@ import SearchInput from "../components/SearchInput";
 import SelectBox from "../components/SelectBox";
 import StatCard from "../components/StatCard";
 import StatGrid from "../components/StatGrid";
+import { loadPage } from "../loadPage";
 import { useDebounced } from "../useDebounced";
 import { useListParams } from "../useListParams";
 import { useRemote } from "../useRemote";
@@ -18,7 +19,6 @@ import { userColumns } from "./userColumns";
 import UserDetailDrawer from "./UserDetailDrawer";
 
 const PAGE_SIZE = 7;
-const MAX_PAGE = 1000; // 서버가 받는 가장 큰 page
 
 const STATUS_TABS: { value: "ALL" | AdminUserStatus; label: string }[] = [
   { value: "ALL", label: "전체" },
@@ -34,14 +34,7 @@ const SEARCH_OPTIONS: { value: "ALL" | "EMAIL"; label: string }[] = [
 const NAME_MAX = 20;
 const EMAIL_MAX = 100;
 
-// 목록을 불러온다. 주소의 page가 마지막 페이지를 넘으면 마지막 페이지를 불러온다.
-async function loadUsers(params: AdminUserListParams) {
-  const result = await getAdminUsers(params);
-  const lastPage = Math.min(MAX_PAGE, Math.max(1, Math.ceil(result.totalElements / params.pageSize)));
-  if (params.page <= lastPage) return { ...result, page: params.page };
-  return { ...(await getAdminUsers({ ...params, page: lastPage })), page: lastPage };
-}
-
+const loadUsers = (params: AdminUserListParams) => loadPage(getAdminUsers, params);
 const loadCounts = () => getAdminUserCounts();
 
 // 사용자 목록 (SUPER_ADMIN 전용, 최근 가입 순)
@@ -56,7 +49,7 @@ export default function UserListPage() {
   const keyword = useDebounced(query.trim().slice(0, byEmail ? EMAIL_MAX : NAME_MAX).trim());
 
   const list = useRemote(loadUsers, {
-    page: Math.min(getPage(), MAX_PAGE),
+    page: getPage(),
     pageSize: PAGE_SIZE,
     status: status === "ALL" ? undefined : status,
     ...(keyword ? (byEmail ? { email: keyword } : { name: keyword }) : {}),

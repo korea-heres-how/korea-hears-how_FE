@@ -1,5 +1,3 @@
-import type { FeedbackReasonTag } from "../../api/feedback";
-
 // 관리자 화면들이 같이 쓰는 값의 종류. (API를 연동할 때 서버 응답을 이 형태로 바꿔서 쓴다)
 
 // 배지·아이콘 상자의 색 종류
@@ -7,7 +5,6 @@ export type Tone = "orange" | "green" | "red" | "beige" | "gray";
 
 export type GuideStatus = "PENDING" | "APPROVED" | "REJECTED";
 export type GenerationStatus = "REQUESTED" | "SUCCESS" | "FAILED";
-export type FeedbackType = "GUIDE" | "AI_CHAT" | "SIGN_SCAN";
 export type ErrorSeverity = "CRITICAL" | "WARNING" | "INFO";
 
 export type GuideSummary = {
@@ -35,17 +32,6 @@ export type GenerationSummary = {
   requesterName: string;
   errorCode: string | null;
   errorMessage: string | null;
-};
-
-export type FeedbackSummary = {
-  id: number;
-  type: FeedbackType;
-  helpful: boolean;
-  reasonTags: FeedbackReasonTag[]; // 고른 순서. 도움됐어요면 비어 있다
-  comment: string | null;
-  placeName: string | null;
-  language: string | null;
-  createdAt: string;
 };
 
 export type ErrorLogSummary = {

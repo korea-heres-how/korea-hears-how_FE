@@ -1,3 +1,5 @@
+import type { FeedbackReasonTag } from "../feedback";
+
 // SUPER_ADMIN: 모든 기능 / REVIEWER: 가이드 조회·편집, 생성 이력 조회
 export type AdminRole = "SUPER_ADMIN" | "REVIEWER";
 
@@ -61,4 +63,39 @@ export type AdminUserDetail = AdminUserSummary & {
   appLanguage: "EN" | "KO" | "JA" | "ZH" | "ES" | "FR";
   loginType: "EMAIL" | "GOOGLE" | "APPLE";
   favoriteCount: number;
+};
+
+export type AdminFeedbackType = "GUIDE" | "AI_CHAT" | "SIGN_SCAN";
+
+// GET /api/admin/feedbacks 응답의 피드백 한 건
+export type AdminFeedback = {
+  feedbackId: number;
+  feedbackType: AdminFeedbackType;
+  targetId: number; // 피드백을 남긴 대상(가이드·답변·안내문 해석)의 번호
+  helpful: boolean;
+  reasonTags: FeedbackReasonTag[]; // 고른 순서. 도움됐어요면 비어 있다
+  comment: string | null;
+  createdAt: string;
+};
+
+// GET /api/admin/feedbacks 응답 data 중 쓰는 필드
+export type AdminFeedbackPage = {
+  items: AdminFeedback[];
+  totalElements: number;
+};
+
+// GET /api/admin/feedbacks 요청 값
+export type AdminFeedbackListParams = {
+  page: number; // 1~1000
+  pageSize: number; // 1~100
+  feedbackType?: AdminFeedbackType;
+  helpful?: boolean;
+};
+
+// 피드백 화면의 숫자 카드와 탭 개수
+export type AdminFeedbackSummary = {
+  good: number;
+  bad: number;
+  byType: Record<"ALL" | AdminFeedbackType, number>;
+  recentReasonTags: FeedbackReasonTag[];
 };

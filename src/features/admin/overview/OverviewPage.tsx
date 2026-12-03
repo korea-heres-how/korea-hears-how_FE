@@ -1,10 +1,12 @@
-import { mockErrorLogs, mockFeedbacks, mockGenerations, mockGuides } from "../../../api/mocks/admin";
+import { getAdminFeedbacks } from "../../../api/admin/feedbacks";
+import { mockErrorLogs, mockGenerations, mockGuides } from "../../../api/mocks/admin";
 import AdminButton from "../components/AdminButton";
 import PageHeader from "../components/PageHeader";
 import StatCard from "../components/StatCard";
 import StatGrid from "../components/StatGrid";
 import { formatToday } from "../format";
 import { useAdminOutlet } from "../layout/outletContext";
+import { useRemote } from "../useRemote";
 import PendingGuides from "./PendingGuides";
 import QuickLinks from "./QuickLinks";
 import RecentErrors from "./RecentErrors";
@@ -14,7 +16,16 @@ import RecentGenerations from "./RecentGenerations";
 // 각 영역에 보여줄 최대 개수
 const PREVIEW_COUNT = 4;
 
-// 개요: 다른 탭의 내용을 모아 보여주는 관리자 첫 화면. (지금은 예시 데이터)
+// 최근 피드백 몇 건과 전체·부정 피드백 수
+async function loadFeedbacks() {
+  const [recent, negative] = await Promise.all([
+    getAdminFeedbacks({ page: 1, pageSize: PREVIEW_COUNT }),
+    getAdminFeedbacks({ page: 1, pageSize: 1, helpful: false }),
+  ]);
+  return { items: recent.items, total: recent.totalElements, negative: negative.totalElements };
+}
+
+// 개요: 다른 탭의 내용을 모아 보여주는 관리자 첫 화면. (피드백 말고는 아직 예시 데이터)
 export default function OverviewPage() {
   const { role, loginId } = useAdminOutlet();
   // 오류 로그는 SUPER_ADMIN만 볼 수 있다.
@@ -23,8 +34,8 @@ export default function OverviewPage() {
   const pending = mockGuides.filter((g) => g.status === "PENDING");
   const approvedCount = mockGuides.filter((g) => g.status === "APPROVED").length;
   const rejectedCount = mockGuides.filter((g) => g.status === "REJECTED").length;
-  const negativeCount = mockFeedbacks.filter((f) => !f.helpful).length;
   const criticalCount = mockErrorLogs.filter((e) => e.severity === "CRITICAL").length;
+  const feedbacks = useRemote(loadFeedbacks, null);
 
   return (
     <div className="flex flex-col gap-[24px]">
@@ -46,7 +57,13 @@ export default function OverviewPage() {
         <StatGrid>
           <StatCard label="검수 대기" value={`${pending.length}건`} hint={`불러온 ${mockGuides.length}건 중 미검수`} icon="clock" tone="orange" />
           <StatCard label="검수 완료" value={`${approvedCount + rejectedCount}건`} hint={`승인 ${approvedCount} · 반려 ${rejectedCount}`} icon="checkCircle" tone="green" />
-          <StatCard label="부정 피드백" value={`${negativeCount}건`} hint={`불러온 ${mockFeedbacks.length}건 중`} icon="feedback" tone="beige" />
+          <StatCard
+            label="부정 피드백"
+            value={feedbacks.data ? `${feedbacks.data.negative}건` : "–"}
+            hint={feedbacks.data ? `전체 ${feedbacks.data.total}건 중` : "피드백 전체 기준"}
+            icon="feedback"
+            tone="beige"
+          />
           {canSeeErrors && (
             <StatCard label="심각 오류 로그" value={`${criticalCount}건`} hint="불러온 로그 기준" icon="bug" tone="red" />
           )}
@@ -64,7 +81,7 @@ export default function OverviewPage() {
         />
         {canSeeErrors && <RecentErrors errors={mockErrorLogs.slice(0, PREVIEW_COUNT)} />}
         <RecentGenerations generations={mockGenerations.slice(0, PREVIEW_COUNT)} />
-        <RecentFeedbacks feedbacks={mockFeedbacks.slice(0, PREVIEW_COUNT)} />
+        <RecentFeedbacks feedbacks={feedbacks.data?.items} error={feedbacks.error} onRetry={feedbacks.reload} />
         <QuickLinks role={role} pendingCount={pending.length} />
       </div>
     </div>

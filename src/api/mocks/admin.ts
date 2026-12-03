@@ -1,6 +1,5 @@
 import type {
   ErrorLogSummary,
-  FeedbackSummary,
   GenerationSummary,
   GuideDetail,
   GuideSummary,
@@ -58,19 +57,6 @@ export const mockGenerations: GenerationSummary[] = [
   generation(7, ["해운대해수욕장", "kto-ko-126236"], "한국어", 190, 17.6, "관리자 김민재", { guideId: 1037 }),
   generation(8, ["조계사", "kto-ko-129690"], "English", 240, 4.7, "Editor Ethan Park", { errorCode: "EMPTY_SECTION_RESULT", errorMessage: "source content missing" }),
   generation(9, ["인사동", "kto-ko-126510"], "English", 320, 20.5, "에디터 한서연", { guideId: 1034 }),
-];
-
-export const mockFeedbacks: FeedbackSummary[] = [
-  { id: 1, type: "GUIDE", helpful: false, reasonTags: ["WRONG_INFO", "NOT_MATCH_PLACE"], comment: "The cable car price in the guide is no longer accurate.", placeName: "남산서울타워", language: "English", createdAt: hoursAgo(8) },
-  { id: 2, type: "AI_CHAT", helpful: false, reasonTags: ["OTHER"], comment: "지하철 막차 시간을 물었는데 관광지 소개만 반복했어요.", placeName: null, language: "한국어", createdAt: hoursAgo(16) },
-  { id: 3, type: "GUIDE", helpful: true, reasonTags: [], comment: null, placeName: "경복궁", language: "한국어", createdAt: hoursAgo(19) },
-  { id: 4, type: "SIGN_SCAN", helpful: false, reasonTags: ["HARD_TO_UNDERSTAND"], comment: "「屋台」の説明が少し不自然でした。", placeName: "광장시장", language: "日本語", createdAt: hoursAgo(20) },
-  { id: 5, type: "GUIDE", helpful: true, reasonTags: [], comment: null, placeName: "북촌한옥마을", language: "한국어", createdAt: hoursAgo(23) },
-  { id: 6, type: "AI_CHAT", helpful: false, reasonTags: ["HARD_TO_UNDERSTAND", "OTHER"], comment: "Asked for a 2-hour route but got a long list of every attraction.", placeName: null, language: "English", createdAt: hoursAgo(28) },
-  { id: 7, type: "GUIDE", helpful: true, reasonTags: [], comment: null, placeName: "감천문화마을", language: "한국어", createdAt: hoursAgo(40) },
-  { id: 8, type: "GUIDE", helpful: false, reasonTags: ["WRONG_INFO"], comment: null, placeName: "성산일출봉", language: "한국어", createdAt: hoursAgo(52) },
-  { id: 9, type: "SIGN_SCAN", helpful: true, reasonTags: [], comment: null, placeName: "조계사", language: "English", createdAt: hoursAgo(60) },
-  { id: 10, type: "AI_CHAT", helpful: true, reasonTags: [], comment: null, placeName: null, language: "한국어", createdAt: hoursAgo(75) },
 ];
 
 export const mockErrorLogs: ErrorLogSummary[] = [
