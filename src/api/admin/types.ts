@@ -22,3 +22,43 @@ export type AdminMe = {
 // - network: 서버에 연결하지 못함
 // - server: 그 밖의 서버 오류 (503 등)
 export type AdminLoginFailReason = "wrong" | "invalid" | "tooMany" | "network" | "server";
+
+export type AdminUserStatus = "ACTIVE" | "DELETED";
+
+// GET /api/admin/users 응답의 사용자 한 명
+export type AdminUserSummary = {
+  userId: number;
+  email: string;
+  name: string;
+  status: AdminUserStatus;
+  emailVerified: boolean;
+  createdAt: string;
+  deletedAt: string | null; // 탈퇴하지 않았으면 null
+};
+
+// GET /api/admin/users 응답 data 중 쓰는 필드
+export type AdminUserPage = {
+  items: AdminUserSummary[];
+  totalElements: number;
+};
+
+// GET /api/admin/users 요청 값
+export type AdminUserListParams = {
+  page: number; // 1~1000
+  pageSize: number; // 1~100
+  status?: AdminUserStatus;
+  name?: string; // 최대 20자
+  email?: string; // 최대 100자
+};
+
+// 상태별 사용자 수
+export type AdminUserCounts = Record<"ALL" | AdminUserStatus, number>;
+
+// GET /api/admin/users/{userId} 응답 data
+export type AdminUserDetail = AdminUserSummary & {
+  displayName: string;
+  profileImageUrl: string | null;
+  appLanguage: "EN" | "KO" | "JA" | "ZH" | "ES" | "FR";
+  loginType: "EMAIL" | "GOOGLE" | "APPLE";
+  favoriteCount: number;
+};

@@ -32,12 +32,15 @@ export function useListParams() {
     });
   };
 
-  // 전체 줄에서 지금 페이지만 잘라낸다. 주소의 page가 이상하거나 범위를 넘으면 있는 페이지로 맞춘다.
+  // 주소의 page. 이상한 값이면 1
+  const getPage = () => Math.max(1, Math.floor(Number(params.get("page"))) || 1);
+
+  // (예시 데이터용) 전체 줄에서 지금 페이지만 잘라낸다. 주소의 page가 이상하거나 범위를 넘으면 있는 페이지로 맞춘다.
   const paginate = <T>(rows: T[], pageSize: number) => {
     const totalPages = Math.max(1, Math.ceil(rows.length / pageSize));
-    const page = Math.min(Math.max(1, Math.floor(Number(params.get("page"))) || 1), totalPages);
+    const page = Math.min(getPage(), totalPages);
     return { page, rows: rows.slice((page - 1) * pageSize, page * pageSize) };
   };
 
-  return { getText: (key: string) => params.get(key) ?? "", getOption, setFilter, setPage, paginate };
+  return { getText: (key: string) => params.get(key) ?? "", getOption, getPage, setFilter, setPage, paginate };
 }

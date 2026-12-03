@@ -13,11 +13,6 @@ export function formatDate(iso: string) {
   return formatDateTime(iso).slice(0, 10);
 }
 
-// 지금부터 days일 안인지
-export function isWithinDays(iso: string, days: number, now = Date.now()) {
-  return now - new Date(iso).getTime() <= days * 86_400_000;
-}
-
 // "2026.12.02 09:12"
 export function formatDateTime(iso: string) {
   const d = new Date(iso);

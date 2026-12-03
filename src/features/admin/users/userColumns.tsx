@@ -1,13 +1,13 @@
+import type { AdminUserSummary } from "../../../api/admin/types";
 import AdminIcon from "../components/AdminIcon";
 import Badge from "../components/Badge";
 import type { DataColumn } from "../components/DataTable";
 import InitialAvatar from "../components/InitialAvatar";
-import { formatDate, formatRelative } from "../format";
+import { formatDate } from "../format";
 import { USER_STATUS } from "../labels";
-import type { UserSummary } from "../types";
 
 // 사용자 표의 열. onOpen: 상세 버튼을 눌렀을 때
-export function userColumns(onOpen: (user: UserSummary) => void): DataColumn<UserSummary>[] {
+export function userColumns(onOpen: (user: AdminUserSummary) => void): DataColumn<AdminUserSummary>[] {
   return [
     {
       key: "user",
@@ -24,28 +24,27 @@ export function userColumns(onOpen: (user: UserSummary) => void): DataColumn<Use
       ),
     },
     {
-      key: "locale",
-      header: "언어 · 국가",
+      key: "verified",
+      header: "이메일 인증",
       width: "15%",
       render: (u) => (
-        <>
-          <p className="truncate text-[11.5px] leading-[18px] text-[#2B2118]/60">{u.language}</p>
-          <p className="truncate text-[10.5px] leading-[16px] text-[#2B2118]/35">{u.country}</p>
-        </>
+        <span className="text-[11.5px] whitespace-nowrap text-[#2B2118]/60">{u.emailVerified ? "완료" : "미완료"}</span>
       ),
     },
     {
       key: "joined",
       header: "가입일",
       width: "14%",
-      render: (u) => <span className="text-[11.5px] whitespace-nowrap text-[#2B2118]/55">{formatDate(u.joinedAt)}</span>,
+      render: (u) => <span className="text-[11.5px] whitespace-nowrap text-[#2B2118]/55">{formatDate(u.createdAt)}</span>,
     },
     {
-      key: "active",
-      header: "최근 활동",
+      key: "deleted",
+      header: "탈퇴일",
       width: "12%",
       render: (u) => (
-        <span className="text-[11.5px] whitespace-nowrap text-[#2B2118]/55">{formatRelative(u.lastActiveAt)}</span>
+        <span className="text-[11.5px] whitespace-nowrap text-[#2B2118]/55">
+          {u.deletedAt ? formatDate(u.deletedAt) : "–"}
+        </span>
       ),
     },
     {

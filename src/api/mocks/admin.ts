@@ -4,7 +4,6 @@ import type {
   GenerationSummary,
   GuideDetail,
   GuideSummary,
-  UserSummary,
 } from "../../features/admin/types";
 
 // 관리자 화면 예시 데이터. 각 목록 API를 연동하면 지운다.
@@ -113,17 +112,3 @@ export function getMockGuideDetail(id: number): GuideDetail | null {
         : [{ id: 1, action: found.status, version: found.version, comment: "예시 검수 의견입니다.", reviewerName: "관리자 김민재", reviewedAt: found.updatedAt }],
   };
 }
-
-// 최근 가입 순. 이메일은 실제로 쓰이지 않는 example.com 주소다.
-export const mockUsers: UserSummary[] = [
-  { id: 110, name: "박서준", email: "seojun.park@example.com", language: "한국어", country: "대한민국", status: "ACTIVE", loginType: "EMAIL", emailVerified: true, favoriteCount: 3, joinedAt: "2026-11-08T10:00:00+09:00", lastActiveAt: hoursAgo(50), deletedAt: null },
-  { id: 109, name: "陈晓", email: "chenxiao@example.com", language: "中文", country: "中国", status: "ACTIVE", loginType: "EMAIL", emailVerified: true, favoriteCount: 8, joinedAt: "2026-10-02T10:00:00+09:00", lastActiveAt: hoursAgo(20), deletedAt: null },
-  { id: 108, name: "김지우", email: "jiwoo.kim@example.com", language: "한국어", country: "대한민국", status: "ACTIVE", loginType: "GOOGLE", emailVerified: true, favoriteCount: 12, joinedAt: "2026-09-14T10:00:00+09:00", lastActiveAt: hoursAgo(7), deletedAt: null },
-  { id: 107, name: "Ethan Parker", email: "ethan.parker@example.com", language: "English", country: "United States", status: "ACTIVE", loginType: "APPLE", emailVerified: true, favoriteCount: 5, joinedAt: "2026-08-03T10:00:00+09:00", lastActiveAt: hoursAgo(9), deletedAt: null },
-  { id: 106, name: "佐藤美咲", email: "misaki.sato@example.com", language: "日本語", country: "日本", status: "ACTIVE", loginType: "EMAIL", emailVerified: true, favoriteCount: 21, joinedAt: "2026-07-19T10:00:00+09:00", lastActiveAt: hoursAgo(18), deletedAt: null },
-  { id: 105, name: "Nguyễn Minh", email: "minh.nguyen@example.com", language: "Tiếng Việt", country: "Việt Nam", status: "ACTIVE", loginType: "GOOGLE", emailVerified: true, favoriteCount: 0, joinedAt: "2026-06-21T10:00:00+09:00", lastActiveAt: hoursAgo(30), deletedAt: null },
-  { id: 104, name: "Camille Rousseau", email: "camille.rousseau@example.com", language: "Français", country: "France", status: "ACTIVE", loginType: "EMAIL", emailVerified: true, favoriteCount: 4, joinedAt: "2026-05-11T10:00:00+09:00", lastActiveAt: hoursAgo(55), deletedAt: null },
-  { id: 103, name: "이하늘", email: "haneul.lee@example.com", language: "한국어", country: "대한민국", status: "DELETED", loginType: "EMAIL", emailVerified: true, favoriteCount: 0, joinedAt: "2026-04-20T10:00:00+09:00", lastActiveAt: hoursAgo(900), deletedAt: hoursAgo(890) },
-  { id: 102, name: "Lucas Martin", email: "lucas.martin@example.com", language: "English", country: "Canada", status: "ACTIVE", loginType: "EMAIL", emailVerified: true, favoriteCount: 2, joinedAt: "2026-03-15T10:00:00+09:00", lastActiveAt: hoursAgo(100), deletedAt: null },
-  { id: 101, name: "Anna Schmidt", email: "anna.schmidt@example.com", language: "English", country: "Germany", status: "DELETED", loginType: "GOOGLE", emailVerified: true, favoriteCount: 0, joinedAt: "2026-02-02T10:00:00+09:00", lastActiveAt: hoursAgo(1500), deletedAt: hoursAgo(1490) },
-];
