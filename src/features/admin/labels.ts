@@ -1,6 +1,7 @@
 import type { FeedbackReasonTag } from "../../api/feedback";
 import type {
   AdminFeedbackType,
+  AdminGenerationStatus,
   AdminGuideLanguage,
   AdminGuideStatus,
   AdminPlaceSyncOutcome,
@@ -10,7 +11,7 @@ import type {
   AdminUserStatus,
 } from "../../api/admin/types";
 import type { IconName } from "./components/icons";
-import type { GenerationStatus, Tone } from "./types";
+import type { Tone } from "./types";
 
 // 상태값별 화면 문구와 색. 개요와 각 탭이 같은 값을 쓴다.
 export const GUIDE_STATUS: Record<AdminGuideStatus, { label: string; tone: Tone }> = {
@@ -28,7 +29,7 @@ export const REVIEW_ACTION: Record<AdminReviewAction, { label: string; tone: Ton
   SUPERSEDED: { label: "새 버전으로 교체", tone: "gray" },
 };
 
-export const GENERATION_STATUS: Record<GenerationStatus, { label: string; tone: Tone }> = {
+export const GENERATION_STATUS: Record<AdminGenerationStatus, { label: string; tone: Tone }> = {
   REQUESTED: { label: "진행 중", tone: "beige" },
   SUCCESS: { label: "성공", tone: "green" },
   FAILED: { label: "실패", tone: "red" },

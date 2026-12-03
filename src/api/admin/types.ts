@@ -242,3 +242,36 @@ export type AdminGuideReviewPage = {
   items: AdminGuideReview[];
   totalElements: number;
 };
+
+export type AdminGenerationStatus = "REQUESTED" | "SUCCESS" | "FAILED";
+
+// GET /api/admin/guide-generations 응답의 생성 한 건 (POST guide-generations 응답 data도 같은 형태)
+export type AdminGeneration = {
+  generationId: number;
+  placeId: string;
+  language: AdminGuideLanguage;
+  status: AdminGenerationStatus;
+  guideId: number | null; // 성공해서 만들어진 가이드
+  createdAt: string;
+  completedAt: string | null; // 진행 중이면 null
+  errorCode: string | null;
+};
+
+// GET /api/admin/guide-generations 응답 data 중 쓰는 필드
+export type AdminGenerationPage = {
+  items: AdminGeneration[];
+  totalElements: number;
+};
+
+// GET /api/admin/guide-generations 요청 값
+export type AdminGenerationListParams = {
+  page: number; // 1~1000
+  pageSize: number; // 1~100
+  status?: AdminGenerationStatus;
+};
+
+// 생성 이력 화면의 숫자 카드·탭 개수·최근 초안
+export type AdminGenerationSummary = {
+  counts: Record<"ALL" | AdminGenerationStatus, number>;
+  recentSuccesses: AdminGeneration[]; // 최근 성공 100건
+};

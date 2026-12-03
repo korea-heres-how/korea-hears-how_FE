@@ -1,7 +1,7 @@
 import { getAdminErrorLogs } from "../../../api/admin/errorLogs";
 import { getAdminFeedbacks } from "../../../api/admin/feedbacks";
+import { getAdminGenerations } from "../../../api/admin/generations";
 import { getAdminGuideCounts, getAdminGuides } from "../../../api/admin/guides";
-import { mockGenerations } from "../../../api/mocks/admin";
 import AdminButton from "../components/AdminButton";
 import PageHeader from "../components/PageHeader";
 import StatCard from "../components/StatCard";
@@ -18,6 +18,9 @@ import RecentGenerations from "./RecentGenerations";
 
 // 각 영역에 보여줄 최대 개수
 const PREVIEW_COUNT = 4;
+
+// 최근 생성 이력 몇 건
+const loadGenerations = () => getAdminGenerations({ page: 1, pageSize: PREVIEW_COUNT });
 
 // 오래 기다린 검수 대기 가이드 몇 건과 상태별 가이드 수
 async function loadGuides() {
@@ -42,7 +45,7 @@ async function loadErrorLogs(canSee: boolean) {
   return canSee ? getAdminErrorLogs({ page: 1, pageSize: 100 }) : null;
 }
 
-// 개요: 다른 탭의 내용을 모아 보여주는 관리자 첫 화면. (생성 이력은 아직 예시 데이터)
+// 개요: 다른 탭의 내용을 모아 보여주는 관리자 첫 화면.
 export default function OverviewPage() {
   const { role, loginId } = useAdminOutlet();
   // 오류 로그는 SUPER_ADMIN만 볼 수 있다.
@@ -50,6 +53,7 @@ export default function OverviewPage() {
 
   const guides = useRemote(loadGuides, null);
   const counts = guides.data?.counts;
+  const generations = useRemote(loadGenerations, null);
   const feedbacks = useRemote(loadFeedbacks, null);
   const errorLogs = useRemote(loadErrorLogs, canSeeErrors);
   const todayErrors = errorLogs.data && todayCountText(errorLogs.data.items, errorLogs.data.totalElements);
@@ -66,9 +70,10 @@ export default function OverviewPage() {
             <AdminButton
               icon="sync"
               label="새로고침"
-              disabled={guides.loading || feedbacks.loading || errorLogs.loading}
+              disabled={guides.loading || generations.loading || feedbacks.loading || errorLogs.loading}
               onClick={() => {
                 guides.reload();
+                generations.reload();
                 feedbacks.reload();
                 errorLogs.reload();
               }}
@@ -119,7 +124,11 @@ export default function OverviewPage() {
             onRetry={errorLogs.reload}
           />
         )}
-        <RecentGenerations generations={mockGenerations.slice(0, PREVIEW_COUNT)} />
+        <RecentGenerations
+          generations={generations.data?.items}
+          error={generations.error}
+          onRetry={generations.reload}
+        />
         <RecentFeedbacks feedbacks={feedbacks.data?.items} error={feedbacks.error} onRetry={feedbacks.reload} />
         <QuickLinks role={role} pendingCount={counts?.PENDING} />
       </div>
