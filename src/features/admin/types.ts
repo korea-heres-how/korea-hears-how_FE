@@ -5,8 +5,6 @@ export type Tone = "orange" | "green" | "red" | "beige" | "gray";
 
 export type GuideStatus = "PENDING" | "APPROVED" | "REJECTED";
 export type GenerationStatus = "REQUESTED" | "SUCCESS" | "FAILED";
-export type ErrorSeverity = "CRITICAL" | "WARNING" | "INFO";
-
 export type GuideSummary = {
   id: number;
   placeName: string;
@@ -32,14 +30,6 @@ export type GenerationSummary = {
   requesterName: string;
   errorCode: string | null;
   errorMessage: string | null;
-};
-
-export type ErrorLogSummary = {
-  id: number;
-  severity: ErrorSeverity;
-  code: string;
-  message: string;
-  occurredAt: string;
 };
 
 // 가이드 본문: 요약 + 섹션들

@@ -1,9 +1,11 @@
+import { getAdminErrorLogs } from "../../../api/admin/errorLogs";
 import { getAdminFeedbacks } from "../../../api/admin/feedbacks";
-import { mockErrorLogs, mockGenerations, mockGuides } from "../../../api/mocks/admin";
+import { mockGenerations, mockGuides } from "../../../api/mocks/admin";
 import AdminButton from "../components/AdminButton";
 import PageHeader from "../components/PageHeader";
 import StatCard from "../components/StatCard";
 import StatGrid from "../components/StatGrid";
+import { todayCountText } from "../errorLogs/summary";
 import { formatToday } from "../format";
 import { useAdminOutlet } from "../layout/outletContext";
 import { useRemote } from "../useRemote";
@@ -25,7 +27,12 @@ async function loadFeedbacks() {
   return { items: recent.items, total: recent.totalElements, negative: negative.totalElements };
 }
 
-// 개요: 다른 탭의 내용을 모아 보여주는 관리자 첫 화면. (피드백 말고는 아직 예시 데이터)
+// 최근 오류 100건. 볼 수 없는 권한이면 요청하지 않는다.
+async function loadErrorLogs(canSee: boolean) {
+  return canSee ? getAdminErrorLogs({ page: 1, pageSize: 100 }) : null;
+}
+
+// 개요: 다른 탭의 내용을 모아 보여주는 관리자 첫 화면. (가이드와 생성 이력은 아직 예시 데이터)
 export default function OverviewPage() {
   const { role, loginId } = useAdminOutlet();
   // 오류 로그는 SUPER_ADMIN만 볼 수 있다.
@@ -34,8 +41,9 @@ export default function OverviewPage() {
   const pending = mockGuides.filter((g) => g.status === "PENDING");
   const approvedCount = mockGuides.filter((g) => g.status === "APPROVED").length;
   const rejectedCount = mockGuides.filter((g) => g.status === "REJECTED").length;
-  const criticalCount = mockErrorLogs.filter((e) => e.severity === "CRITICAL").length;
   const feedbacks = useRemote(loadFeedbacks, null);
+  const errorLogs = useRemote(loadErrorLogs, canSeeErrors);
+  const todayErrors = errorLogs.data && todayCountText(errorLogs.data.items, errorLogs.data.totalElements);
 
   return (
     <div className="flex flex-col gap-[24px]">
@@ -43,11 +51,18 @@ export default function OverviewPage() {
         size="lg"
         eyebrow={formatToday()}
         title={`안녕하세요, ${loginId || "관리자"}님`}
-        description={`지금 불러온 목록 기준으로 검수 대기 ${pending.length}건${canSeeErrors ? `, 심각 오류 ${criticalCount}건` : ""}이 있습니다.`}
+        description={`지금 불러온 목록 기준으로 검수 대기 ${pending.length}건${todayErrors ? `, 오늘 오류 ${todayErrors}` : ""}이 있습니다.`}
         actions={
           <>
-            {/* 새로고침 동작은 API를 연동할 때 넣는다. */}
-            <AdminButton icon="sync" label="새로고침" />
+            <AdminButton
+              icon="sync"
+              label="새로고침"
+              disabled={feedbacks.loading || errorLogs.loading}
+              onClick={() => {
+                feedbacks.reload();
+                errorLogs.reload();
+              }}
+            />
             <AdminButton icon="guide" label="검수 대기 열기" variant="dark" to="/admin/guides?status=PENDING" />
           </>
         }
@@ -65,7 +80,13 @@ export default function OverviewPage() {
             tone="beige"
           />
           {canSeeErrors && (
-            <StatCard label="심각 오류 로그" value={`${criticalCount}건`} hint="불러온 로그 기준" icon="bug" tone="red" />
+            <StatCard
+              label="오늘 오류 로그"
+              value={todayErrors ?? "–"}
+              hint={errorLogs.data ? `전체 ${errorLogs.data.totalElements}건 중` : "오늘 0시부터"}
+              icon="bug"
+              tone="red"
+            />
           )}
         </StatGrid>
         <p className="px-[4px] pt-[12px] text-[10.5px] leading-[16px] text-[#2B2118]/35">
@@ -79,7 +100,13 @@ export default function OverviewPage() {
           guides={pending.slice(0, PREVIEW_COUNT)}
           className={`lg:col-span-2 ${canSeeErrors ? "" : "xl:col-span-3"}`}
         />
-        {canSeeErrors && <RecentErrors errors={mockErrorLogs.slice(0, PREVIEW_COUNT)} />}
+        {canSeeErrors && (
+          <RecentErrors
+            errors={errorLogs.data?.items.slice(0, PREVIEW_COUNT)}
+            error={errorLogs.error}
+            onRetry={errorLogs.reload}
+          />
+        )}
         <RecentGenerations generations={mockGenerations.slice(0, PREVIEW_COUNT)} />
         <RecentFeedbacks feedbacks={feedbacks.data?.items} error={feedbacks.error} onRetry={feedbacks.reload} />
         <QuickLinks role={role} pendingCount={pending.length} />

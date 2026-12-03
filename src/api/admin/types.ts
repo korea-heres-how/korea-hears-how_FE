@@ -99,3 +99,39 @@ export type AdminFeedbackSummary = {
   byType: Record<"ALL" | AdminFeedbackType, number>;
   recentReasonTags: FeedbackReasonTag[];
 };
+
+// 오류가 난 곳
+export const ADMIN_ERROR_SOURCES = ["INTERNAL", "DATABASE", "FASTAPI", "TOURISM", "GUIDE_GENERATION"] as const;
+export type AdminErrorSource = (typeof ADMIN_ERROR_SOURCES)[number];
+
+// GET /api/admin/error-logs 응답의 오류 한 건
+export type AdminErrorLog = {
+  errorLogId: number;
+  createdAt: string;
+  requestPath: string;
+  httpStatus: number;
+  errorCode: string;
+  source: AdminErrorSource;
+  requestId: string;
+  summary: string;
+};
+
+// GET /api/admin/error-logs 응답 data 중 쓰는 필드
+export type AdminErrorLogPage = {
+  items: AdminErrorLog[];
+  totalElements: number;
+};
+
+// GET /api/admin/error-logs 요청 값
+export type AdminErrorLogListParams = {
+  page: number; // 1~1000
+  pageSize: number; // 1~100
+  source?: AdminErrorSource;
+};
+
+// 오류 로그 화면의 숫자 카드와 탭 개수
+export type AdminErrorLogSummary = {
+  total: number;
+  recent: AdminErrorLog[];
+  bySource: Partial<Record<AdminErrorSource, number>>;
+};

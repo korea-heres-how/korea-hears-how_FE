@@ -1,7 +1,7 @@
 import type { FeedbackReasonTag } from "../../api/feedback";
 import type { AdminFeedbackType, AdminUserDetail, AdminUserStatus } from "../../api/admin/types";
 import type { IconName } from "./components/icons";
-import type { ErrorSeverity, GenerationStatus, GuideStatus, ReviewAction, Tone } from "./types";
+import type { GenerationStatus, GuideStatus, ReviewAction, Tone } from "./types";
 
 // 상태값별 화면 문구와 색. 개요와 각 탭이 같은 값을 쓴다.
 export const GUIDE_STATUS: Record<GuideStatus, { label: string; tone: Tone }> = {
@@ -35,12 +35,6 @@ export const FEEDBACK_REASON: Record<FeedbackReasonTag, string> = {
   HARD_TO_UNDERSTAND: "이해하기 어려움",
   NOT_MATCH_PLACE: "실제 장소와 다름",
   OTHER: "기타",
-};
-
-export const ERROR_SEVERITY: Record<ErrorSeverity, { label: string; tone: Tone; icon: IconName }> = {
-  CRITICAL: { label: "심각", tone: "red", icon: "alarm" },
-  WARNING: { label: "주의", tone: "beige", icon: "info" },
-  INFO: { label: "정보", tone: "gray", icon: "info" },
 };
 
 export const USER_STATUS: Record<AdminUserStatus, { label: string; tone: Tone }> = {

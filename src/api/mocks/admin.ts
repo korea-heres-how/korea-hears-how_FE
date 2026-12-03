@@ -1,5 +1,4 @@
 import type {
-  ErrorLogSummary,
   GenerationSummary,
   GuideDetail,
   GuideSummary,
@@ -57,15 +56,6 @@ export const mockGenerations: GenerationSummary[] = [
   generation(7, ["해운대해수욕장", "kto-ko-126236"], "한국어", 190, 17.6, "관리자 김민재", { guideId: 1037 }),
   generation(8, ["조계사", "kto-ko-129690"], "English", 240, 4.7, "Editor Ethan Park", { errorCode: "EMPTY_SECTION_RESULT", errorMessage: "source content missing" }),
   generation(9, ["인사동", "kto-ko-126510"], "English", 320, 20.5, "에디터 한서연", { guideId: 1034 }),
-];
-
-export const mockErrorLogs: ErrorLogSummary[] = [
-  { id: 1, severity: "CRITICAL", code: "GUIDE_GENERATION_UNAVAILABLE", message: "FastAPI section endpoint returned 503 while generating draft.", occurredAt: hoursAgo(8) },
-  { id: 2, severity: "WARNING", code: "CHATBOT_TIMEOUT", message: "Chat completion exceeded 20s timeout, fallback answer returned.", occurredAt: hoursAgo(10) },
-  { id: 3, severity: "WARNING", code: "KTO_RATE_LIMIT", message: "Tourism API rate limit reached, item skipped.", occurredAt: hoursAgo(17) },
-  { id: 4, severity: "INFO", code: "ADMIN_LOGIN_FAILED", message: "Invalid password for admin login (5 attempts in 10 minutes).", occurredAt: hoursAgo(22) },
-  { id: 5, severity: "WARNING", code: "ROW_VERSION_CONFLICT", message: "Review rejected because rowVersion was stale.", occurredAt: hoursAgo(26) },
-  { id: 6, severity: "CRITICAL", code: "UPSTREAM_429", message: "LLM provider returned 429, retry queue saturated.", occurredAt: hoursAgo(43) },
 ];
 
 const gyeongbokgungSections = [
