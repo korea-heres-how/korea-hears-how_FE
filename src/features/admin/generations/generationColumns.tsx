@@ -2,6 +2,7 @@ import type { AdminGeneration } from "../../../api/admin/types";
 import Badge from "../components/Badge";
 import type { DataColumn } from "../components/DataTable";
 import LanguageTag from "../components/LanguageTag";
+import PlaceLabel from "../components/PlaceLabel";
 import { formatDateTime, formatSeconds } from "../format";
 import { GENERATION_STATUS, GUIDE_LANGUAGE } from "../labels";
 import { durationSeconds } from "./duration";
@@ -16,10 +17,7 @@ export const generationColumns = (
     width: "48%",
     render: (g) => (
       <>
-        <p className="truncate text-[12px] leading-[18px] font-semibold text-[#2B2118]">{placeName(g) ?? g.placeId}</p>
-        {placeName(g) && (
-          <p className="truncate font-mono text-[10.5px] leading-[17px] text-[#2B2118]/40">{g.placeId}</p>
-        )}
+        <PlaceLabel name={placeName(g)} placeId={g.placeId} />
         {g.errorCode && (
           <p className="pt-[2px] text-[10.5px] leading-[16px] break-words text-[#B4453A]">
             {g.errorCode}

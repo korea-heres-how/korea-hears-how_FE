@@ -275,3 +275,17 @@ export type AdminGenerationSummary = {
   counts: Record<"ALL" | AdminGenerationStatus, number>;
   recentSuccesses: AdminGeneration[]; // 최근 성공 100건
 };
+
+// 관리자 장소 이름 검색 결과 한 곳
+export type AdminPlaceName = {
+  placeId: string; // 초안 생성에 쓰는 ID
+  name: string;
+  category: string; // 없으면 빈 글자
+};
+
+// GET /api/admin/places/search/names 응답 data 항목
+export type AdminPlaceNameResponse = {
+  name: string;
+  place_id: string;
+  category?: string | null;
+};

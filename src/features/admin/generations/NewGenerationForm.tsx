@@ -1,10 +1,9 @@
 import { type FormEvent, useState } from "react";
-import type { AdminGuideLanguage } from "../../../api/admin/types";
+import type { AdminGuideLanguage, AdminPlaceName } from "../../../api/admin/types";
 import AdminButton from "../components/AdminButton";
 import ChoiceButtons from "../components/ChoiceButtons";
 import IconBox from "../components/IconBox";
-import TextInput from "../components/TextInput";
-import { isPlaceId } from "../placeId";
+import PlacePicker from "./PlacePicker";
 
 const LANGUAGES: { value: AdminGuideLanguage; label: string }[] = [
   { value: "ko", label: "한국어" },
@@ -18,22 +17,20 @@ type NewGenerationFormProps = {
 
 // 새 초안 생성 (SUPER_ADMIN 전용)
 export default function NewGenerationForm({ onSubmit }: NewGenerationFormProps) {
-  const [placeId, setPlaceId] = useState("");
+  const [place, setPlace] = useState<AdminPlaceName | null>(null);
   const [language, setLanguage] = useState<AdminGuideLanguage>("ko");
   const [error, setError] = useState("");
   const [running, setRunning] = useState(false);
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
-    const value = placeId.trim();
-    if (!value) return setError("장소 ID를 입력해주세요.");
-    if (!isPlaceId(value)) return setError("kto-ko-숫자 형식으로 입력해주세요.");
+    if (!place) return;
     setError("");
     setRunning(true);
-    const message = await onSubmit(value, language);
+    const message = await onSubmit(place.placeId, language);
     setRunning(false);
     setError(message);
-    if (!message) setPlaceId("");
+    if (!message) setPlace(null);
   };
 
   return (
@@ -45,19 +42,18 @@ export default function NewGenerationForm({ onSubmit }: NewGenerationFormProps) 
           <p className="text-[10.5px] leading-[16px] text-[#2B2118]/40">SUPER_ADMIN 전용</p>
         </div>
       </div>
-      <form onSubmit={handleSubmit} noValidate className="pt-[18px]">
+      <div className="pt-[18px]">
+        <PlacePicker
+          selected={place}
+          onSelect={(next) => {
+            setPlace(next);
+            setError("");
+          }}
+          disabled={running}
+        />
+      </div>
+      <form onSubmit={handleSubmit} className="pt-[16px]">
         <fieldset disabled={running} className="flex min-w-0 flex-col gap-[16px]">
-          <TextInput
-            label="장소 ID"
-            value={placeId}
-            onChange={(value) => {
-              setPlaceId(value);
-              setError("");
-            }}
-            placeholder="kto-ko-1797757"
-            error={error || undefined}
-            mono
-          />
           <ChoiceButtons
             label="언어"
             options={LANGUAGES}
@@ -67,7 +63,19 @@ export default function NewGenerationForm({ onSubmit }: NewGenerationFormProps) 
               setError("");
             }}
           />
-          <AdminButton type="submit" icon="sparkles" label={running ? "생성 중…" : "초안 생성 요청"} variant="orange" disabled={running} fullWidth />
+          {error && (
+            <p role="alert" className="text-[11px] leading-[17px] text-[#B4453A]">
+              {error}
+            </p>
+          )}
+          <AdminButton
+            type="submit"
+            icon="sparkles"
+            label={running ? "생성 중…" : place ? "초안 생성 요청" : "장소를 먼저 선택해주세요"}
+            variant="orange"
+            disabled={running || !place}
+            fullWidth
+          />
         </fieldset>
       </form>
       <p className="pt-[10px] text-[10px] leading-[16px] text-[#2B2118]/35">
