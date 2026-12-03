@@ -3,20 +3,7 @@
 // 배지·아이콘 상자의 색 종류
 export type Tone = "orange" | "green" | "red" | "beige" | "gray";
 
-export type GuideStatus = "PENDING" | "APPROVED" | "REJECTED";
 export type GenerationStatus = "REQUESTED" | "SUCCESS" | "FAILED";
-export type GuideSummary = {
-  id: number;
-  placeName: string;
-  placeId: string;
-  region: string; // 서울 종로구
-  language: string; // 화면에 보여줄 언어 이름 (한국어, English)
-  version: number;
-  status: GuideStatus;
-  summary: string;
-  editorName: string;
-  updatedAt: string; // ISO 시각
-};
 
 export type GenerationSummary = {
   id: number;
@@ -30,28 +17,4 @@ export type GenerationSummary = {
   requesterName: string;
   errorCode: string | null;
   errorMessage: string | null;
-};
-
-// 가이드 본문: 요약 + 섹션들
-export type GuideContentValue = {
-  summary: string;
-  sections: { id: string; title: string; body: string }[];
-};
-
-export type ReviewDecision = "APPROVED" | "REJECTED";
-// 이력에 남는 동작. SUPERSEDED는 새 승인본이 나와 교체된 경우
-export type ReviewAction = ReviewDecision | "EDIT" | "SUPERSEDED";
-
-export type ReviewRecord = {
-  id: number;
-  action: ReviewAction;
-  version: number;
-  comment: string;
-  reviewerName: string;
-  reviewedAt: string;
-};
-
-export type GuideDetail = Omit<GuideSummary, "summary"> & {
-  content: GuideContentValue;
-  history: ReviewRecord[]; // 최신이 앞
 };

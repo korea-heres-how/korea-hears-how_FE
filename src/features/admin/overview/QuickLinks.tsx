@@ -3,7 +3,7 @@ import type { AdminRole } from "../../../api/admin/types";
 import AdminIcon from "../components/AdminIcon";
 import type { IconName } from "../components/icons";
 
-type QuickLinksProps = { role: AdminRole; pendingCount: number };
+type QuickLinksProps = { role: AdminRole; pendingCount?: number }; // 아직 못 불러왔으면 없음
 
 // 운영 바로가기. 초안 생성과 관광지 동기화는 SUPER_ADMIN에게만 보인다.
 export default function QuickLinks({ role, pendingCount }: QuickLinksProps) {
@@ -22,7 +22,7 @@ export default function QuickLinks({ role, pendingCount }: QuickLinksProps) {
           : "검수할 가이드를 바로 열 수 있습니다."}
       </p>
       <div className="flex flex-col gap-[8px] pt-[14px]">
-        <QuickLink icon="guide" label="검수 대기 가이드" to="/admin/guides?status=PENDING" trailing={`${pendingCount}건`} />
+        <QuickLink icon="guide" label="검수 대기 가이드" to="/admin/guides?status=PENDING" trailing={pendingCount === undefined ? undefined : `${pendingCount}건`} />
         {isSuper && <QuickLink icon="sparkles" label="새 초안 생성" to="/admin/generations" />}
         {isSuper && <QuickLink icon="sync" label="관광지 동기화" to="/admin/places" />}
       </div>

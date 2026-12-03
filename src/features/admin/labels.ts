@@ -1,22 +1,27 @@
 import type { FeedbackReasonTag } from "../../api/feedback";
 import type {
   AdminFeedbackType,
+  AdminGuideLanguage,
+  AdminGuideStatus,
   AdminPlaceSyncOutcome,
   AdminPlaceSyncStatus,
+  AdminReviewAction,
   AdminUserDetail,
   AdminUserStatus,
 } from "../../api/admin/types";
 import type { IconName } from "./components/icons";
-import type { GenerationStatus, GuideStatus, ReviewAction, Tone } from "./types";
+import type { GenerationStatus, Tone } from "./types";
 
 // 상태값별 화면 문구와 색. 개요와 각 탭이 같은 값을 쓴다.
-export const GUIDE_STATUS: Record<GuideStatus, { label: string; tone: Tone }> = {
+export const GUIDE_STATUS: Record<AdminGuideStatus, { label: string; tone: Tone }> = {
   PENDING: { label: "검수 대기", tone: "beige" },
   APPROVED: { label: "승인됨", tone: "green" },
   REJECTED: { label: "반려됨", tone: "red" },
 };
 
-export const REVIEW_ACTION: Record<ReviewAction, { label: string; tone: Tone }> = {
+export const GUIDE_LANGUAGE: Record<AdminGuideLanguage, string> = { ko: "한국어", en: "English" };
+
+export const REVIEW_ACTION: Record<AdminReviewAction, { label: string; tone: Tone }> = {
   APPROVED: { label: "승인", tone: "green" },
   REJECTED: { label: "반려", tone: "red" },
   EDIT: { label: "편집", tone: "beige" },

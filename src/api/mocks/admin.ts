@@ -1,23 +1,7 @@
-import type {
-  GenerationSummary,
-  GuideDetail,
-  GuideSummary,
-} from "../../features/admin/types";
+import type { GenerationSummary } from "../../features/admin/types";
 
-// 관리자 화면 예시 데이터. 각 목록 API를 연동하면 지운다.
+// 관리자 화면 예시 데이터. 생성 이력 API를 연동하면 지운다.
 const hoursAgo = (hours: number) => new Date(Date.now() - hours * 3_600_000).toISOString();
-
-export const mockGuides: GuideSummary[] = [
-  { id: 1042, placeName: "경복궁", placeId: "kto-ko-126508", region: "서울 종로구", language: "한국어", version: 3, status: "PENDING", summary: "조선 왕조의 법궁으로, 근정전과 경회루를 따라 걷는 2시간 동선을 추천합니다. 오전 10시 수문장 교대식을 기준으로 움직이면 가장 자연스럽습니다.", editorName: "에디터 한서연", updatedAt: hoursAgo(7) },
-  { id: 1041, placeName: "광장시장", placeId: "kto-ko-126196", region: "서울 종로구", language: "한국어", version: 1, status: "PENDING", summary: "빈대떡 골목과 육회 골목이 나뉘어 있어 처음 방문하면 입구에서 동선을 정하는 편이 좋습니다. 좌석이 좁아 2인 이하 방문을 권합니다.", editorName: "에디터 박도현", updatedAt: hoursAgo(21) },
-  { id: 1040, placeName: "남산서울타워", placeId: "kto-ko-129678", region: "서울 용산구", language: "English", version: 5, status: "PENDING", summary: "Cable car plus observatory is the simplest route. Arrive about 40 minutes before sunset to get both views.", editorName: "Editor Ethan Park", updatedAt: hoursAgo(30) },
-  { id: 1039, placeName: "감천문화마을", placeId: "kto-ko-126143", region: "부산 사하구", language: "한국어", version: 2, status: "PENDING", summary: "언덕길이 이어지는 마을이라 입구에서 지도를 받고 오르는 동선을 권합니다. 실제 주민이 사는 곳이라 조용히 걷는 것이 좋습니다.", editorName: "에디터 한서연", updatedAt: hoursAgo(74) },
-  { id: 1038, placeName: "북촌한옥마을", placeId: "kto-ko-126535", region: "서울 종로구", language: "한국어", version: 4, status: "APPROVED", summary: "", editorName: "관리자 김민재", updatedAt: hoursAgo(120) },
-  { id: 1037, placeName: "해운대해수욕장", placeId: "kto-ko-126236", region: "부산 해운대구", language: "한국어", version: 3, status: "APPROVED", summary: "", editorName: "관리자 김민재", updatedAt: hoursAgo(170) },
-  { id: 1036, placeName: "조계사", placeId: "kto-ko-129690", region: "서울 종로구", language: "English", version: 2, status: "REJECTED", summary: "", editorName: "Editor Ethan Park", updatedAt: hoursAgo(240) },
-  { id: 1035, placeName: "성산일출봉", placeId: "kto-ko-127422", region: "제주 서귀포시", language: "한국어", version: 2, status: "APPROVED", summary: "", editorName: "에디터 박도현", updatedAt: hoursAgo(280) },
-  { id: 1034, placeName: "인사동", placeId: "kto-ko-126510", region: "서울 종로구", language: "English", version: 1, status: "REJECTED", summary: "", editorName: "에디터 한서연", updatedAt: hoursAgo(320) },
-];
 
 // 생성 이력 한 줄을 만든다. 걸린 시간(초)으로 끝난 시각을 정한다.
 function generation(
@@ -57,34 +41,3 @@ export const mockGenerations: GenerationSummary[] = [
   generation(8, ["조계사", "kto-ko-129690"], "English", 240, 4.7, "Editor Ethan Park", { errorCode: "EMPTY_SECTION_RESULT", errorMessage: "source content missing" }),
   generation(9, ["인사동", "kto-ko-126510"], "English", 320, 20.5, "에디터 한서연", { guideId: 1034 }),
 ];
-
-const gyeongbokgungSections = [
-  { id: "intro", title: "이곳은 어떤 곳인가요", body: "경복궁은 1395년에 세워진 조선의 첫 번째 궁궐입니다. 지금은 담장 너머로 북악산 능선이 그대로 보여 사진 찍기 좋은 장소로도 잘 알려져 있습니다." },
-  { id: "spots", title: "꼭 봐야 할 세 곳", body: "근정전의 넓은 마당, 연못 위에 떠 있는 경회루, 그리고 향원정으로 이어지는 다리입니다. 오전에는 근정전이, 오후에는 경회루가 빛을 잘 받습니다." },
-  { id: "info", title: "이용 안내", body: "화요일은 휴무입니다. 한복을 입으면 입장료가 면제되고, 마지막 입장은 관람 종료 1시간 전까지입니다." },
-];
-
-// 가이드 상세 예시. 경복궁만 PDF 내용이고 나머지는 자리만 채운 글이다.
-export function getMockGuideDetail(id: number): GuideDetail | null {
-  const found = mockGuides.find((g) => g.id === id);
-  if (!found) return null;
-  const { summary, ...rest } = found;
-  const isGyeongbokgung = id === 1042;
-  return {
-    ...rest,
-    content: {
-      summary: summary || `${found.placeName} 가이드의 예시 요약입니다.`,
-      sections: isGyeongbokgung
-        ? gyeongbokgungSections
-        : gyeongbokgungSections.map((s) => ({ ...s, body: `${found.placeName} 가이드의 예시 본문입니다.` })),
-    },
-    history: isGyeongbokgung
-      ? [
-          { id: 2, action: "REJECTED", version: 2, comment: "3번 섹션의 휴무 안내가 계절별로 다릅니다. 공식 안내 기준으로 다시 확인해주세요.", reviewerName: "관리자 김민재", reviewedAt: hoursAgo(23) },
-          { id: 1, action: "APPROVED", version: 1, comment: "동선 설명이 자연스럽습니다.", reviewerName: "관리자 김민재", reviewedAt: hoursAgo(53) },
-        ]
-      : found.status === "PENDING"
-        ? []
-        : [{ id: 1, action: found.status, version: found.version, comment: "예시 검수 의견입니다.", reviewerName: "관리자 김민재", reviewedAt: found.updatedAt }],
-  };
-}

@@ -151,3 +151,94 @@ export type AdminPlaceSyncResult = {
   completedAt: string;
   items: { placeId: string; status: AdminPlaceSyncStatus; errorCode: string | null }[];
 };
+
+export type AdminGuideStatus = "PENDING" | "APPROVED" | "REJECTED";
+export type AdminGuideLanguage = "ko" | "en";
+
+// GET /api/admin/guides 응답의 가이드 한 건
+export type AdminGuideSummary = {
+  guideId: number;
+  placeId: string;
+  placeName: string | null;
+  region: string | null;
+  language: AdminGuideLanguage;
+  version: number;
+  reviewStatus: AdminGuideStatus;
+  summary: string | null;
+  createdAt: string;
+  updatedAt: string;
+};
+
+// GET /api/admin/guides 응답 data 중 쓰는 필드
+export type AdminGuidePage = {
+  items: AdminGuideSummary[];
+  totalElements: number;
+};
+
+// GET /api/admin/guides 요청 값
+export type AdminGuideListParams = {
+  page: number; // 1~1000
+  pageSize: number; // 1~100
+  status?: AdminGuideStatus;
+  language?: AdminGuideLanguage;
+  placeId?: string; // kto-ko-숫자 전체 (부분 검색 안 됨)
+  sort?: "createdAt" | "updatedAt";
+  direction?: "ASC" | "DESC";
+};
+
+// 상태별 가이드 수
+export type AdminGuideCounts = Record<"ALL" | AdminGuideStatus, number>;
+
+// 가이드 본문. 편집할 때 전체를 그대로 돌려보내야 해서 모르는 필드도 버리지 않는다.
+// 화면에서 쓰는 부분은 features/admin/guides/detail/content.ts에서 꺼낸다.
+export type AdminGuideContent = Record<string, unknown>;
+
+// GET /api/admin/guides/{guideId} 응답 data 중 쓰는 필드
+// placeName·region은 아직 서버가 주지 않는다. (주면 바로 화면에 나온다)
+export type AdminGuideDetail = {
+  guideId: number;
+  placeId: string;
+  placeName?: string | null;
+  region?: string | null;
+  language: AdminGuideLanguage;
+  version: number;
+  reviewStatus: AdminGuideStatus;
+  rowVersion: number; // 수정·검수 요청에 그대로 보낸다 (동시 수정 확인용)
+  content: AdminGuideContent;
+  updatedAt: string;
+};
+
+// PATCH /api/admin/guides/{guideId} 요청 값
+export type AdminGuideEditBody = {
+  rowVersion: number;
+  content: AdminGuideContent;
+  comment: string; // 최대 500자
+};
+
+export type AdminReviewDecision = "APPROVE" | "REJECT";
+
+// POST /api/admin/guides/{guideId}/reviews 요청 값
+export type AdminGuideReviewBody = {
+  rowVersion: number;
+  decision: AdminReviewDecision;
+  comment: string; // 최대 500자
+};
+
+// 이력에 남는 동작. SUPERSEDED는 새 승인본이 나와 교체된 경우
+export type AdminReviewAction = "EDIT" | "APPROVED" | "REJECTED" | "SUPERSEDED";
+
+// GET /api/admin/guides/{guideId}/reviews 응답의 이력 한 건 중 쓰는 필드
+export type AdminGuideReview = {
+  reviewId: number;
+  adminId: number | null;
+  decision: AdminReviewAction;
+  comment: string | null;
+  guideVersion: number;
+  reviewedAt: string;
+};
+
+// GET /api/admin/guides/{guideId}/reviews 응답 data 중 쓰는 필드
+export type AdminGuideReviewPage = {
+  items: AdminGuideReview[];
+  totalElements: number;
+};
