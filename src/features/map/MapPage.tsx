@@ -95,10 +95,20 @@ export default function MapPage() {
     map.panTo(new kakao.maps.LatLng(lat, lng));
   }, [map, following, myLocation]);
 
+  const loading = status === "loading";
   const visiblePlaces =
     category === "전체"
       ? places
       : places.filter((place) => place.category === category);
+  // 조회 중이라 아직 보여줄 장소가 없을 때 카드 자리에 띄우는 안내
+  const loadingMessage = loading && visiblePlaces.length === 0 && (
+    <div className="flex flex-col items-center gap-[min(0.75rem,12px)] px-[min(1rem,16px)] py-[min(2rem,32px)]">
+      <span className="size-[min(1.75rem,28px)] animate-spin rounded-full border-[3px] border-[rgba(224,122,95,0.25)] border-t-[#E07A5F]" />
+      <p className="text-center text-[min(0.8125rem,13px)] leading-[min(1.21875rem,19.5px)] text-[rgba(43,33,24,0.6)]">
+        {t("주변 장소를 불러오는 중이에요…", "Loading nearby places…")}
+      </p>
+    </div>
+  );
   // 선택한 장소는 카드 목록 맨 앞으로 보낸다.
   const orderedPlaces = [...visiblePlaces].sort(
     (a, b) =>
@@ -179,7 +189,9 @@ export default function MapPage() {
         </KakaoMap>
         {/* 현재 위치 버튼과 AI 버튼은 시트 위에 붙어서 시트와 같이 움직인다. */}
         <BottomSheet
-          count={visiblePlaces.length}
+          // 아직 조회를 시작하지 않았으면(지도 준비 중) 0곳으로 보이지 않게 개수를 숨긴다.
+          count={status === "idle" ? undefined : visiblePlaces.length}
+          loading={loading}
           scrollResetKey={selectedId}
           action={
             <button
@@ -197,6 +209,7 @@ export default function MapPage() {
           }
           expandedContent={
             <div className="flex flex-col gap-[min(0.75rem,12px)] px-[min(1rem,16px)] pb-[min(1rem,16px)]">
+              {loadingMessage}
               {orderedPlaces.map((place) => (
                 <NearbyListCard
                   key={place.id}
@@ -224,6 +237,7 @@ export default function MapPage() {
             </div>
           }
         >
+          {loadingMessage}
           {/* 중간 단계: 옆으로 넘겨 보는 카드 */}
           <div
             ref={carouselRef}

@@ -15,6 +15,8 @@ type Snap = 0 | 1 | 2; // 0: 최소(손잡이 + 제목만), 1: 중간(피그마)
 
 type BottomSheetProps = {
   count?: number;
+  // 조회 중이면 개수 대신 불러오는 중이라고 보여준다.
+  loading?: boolean;
   // 시트 위쪽 오른편에 띄워서 시트와 같이 움직일 요소 (AI 버튼 등)
   floating?: ReactNode;
   // 시트 위쪽 가운데에 띄워서 시트와 같이 움직일 요소 ("이 위치에서 검색" 등)
@@ -31,6 +33,7 @@ type BottomSheetProps = {
 
 export default function BottomSheet({
   count,
+  loading = false,
   floating,
   floatingCenter,
   action,
@@ -177,7 +180,13 @@ export default function BottomSheet({
             {/* 큰 제목은 고른 언어, 작은 부제는 다른 언어 */}
             <p className="mt-[min(0.125rem,2px)] text-[min(0.65625rem,10.5px)] leading-[min(0.8203rem,13.125px)] text-[rgba(43,33,24,0.45)]">
               {t("Nearby places", "내 주변 장소")}
-              {count !== undefined && (
+              {loading && (
+                <span role="status" className="font-medium text-[#E07A5F]">
+                  {" · "}
+                  {t("불러오는 중…", "Loading…")}
+                </span>
+              )}
+              {!loading && count !== undefined && (
                 <>
                   {" · "}
                   <span className="font-medium text-[#E07A5F]">{count}</span>

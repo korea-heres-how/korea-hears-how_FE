@@ -1,4 +1,4 @@
-import { type ReactNode, useCallback, useLayoutEffect, useMemo, useState } from "react";
+import { type ReactNode, useCallback, useEffect, useLayoutEffect, useMemo, useState } from "react";
 import { adminLogin, adminLogout } from "../../../api/admin/auth";
 import { setAdminToken, setAdminUnauthorizedHandler } from "../../../api/admin/client";
 import type { AdminLoginResponse } from "../../../api/admin/types";
@@ -64,6 +64,25 @@ export default function AdminAuthProvider({ children }: { children: ReactNode })
     });
     return () => setAdminUnauthorizedHandler(null);
   }, [clear]);
+
+  // 뒤로 가기를 하면 브라우저가 로그아웃 전 화면을 메모리째 되살리기도 한다(bfcache).
+  // 저장된 토큰이 이 화면의 토큰과 다르면(로그아웃·다른 계정) 화면을 감추고 새로 불러온다.
+  const shownToken = admin?.accessToken;
+  useEffect(() => {
+    if (!shownToken) return;
+    const onPageShow = (e: PageTransitionEvent) => {
+      if (!e.persisted) return;
+      try {
+        if (sessionStorage.getItem(TOKEN_KEY) === shownToken) return;
+      } catch {
+        return; // 저장이 막힌 환경에서는 비교할 수 없다.
+      }
+      document.documentElement.style.visibility = "hidden";
+      window.location.reload();
+    };
+    window.addEventListener("pageshow", onPageShow);
+    return () => window.removeEventListener("pageshow", onPageShow);
+  }, [shownToken]);
 
   const value = useMemo(
     () => ({ admin, expired, clearExpired, login, signOut }),
