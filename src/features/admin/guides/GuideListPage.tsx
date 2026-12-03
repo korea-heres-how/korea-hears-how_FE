@@ -1,4 +1,3 @@
-import { useSearchParams } from "react-router";
 import { mockGuides } from "../../../api/mocks/admin";
 import AdminButton from "../components/AdminButton";
 import DataTable from "../components/DataTable";
@@ -9,6 +8,7 @@ import Pagination from "../components/Pagination";
 import SearchInput from "../components/SearchInput";
 import SelectBox from "../components/SelectBox";
 import type { GuideStatus } from "../types";
+import { useListParams } from "../useListParams";
 import { GUIDE_COLUMNS } from "./guideColumns";
 
 const PAGE_SIZE = 7;
@@ -28,34 +28,11 @@ const LANGUAGE_OPTIONS = [
 ];
 
 // 가이드 검수 목록. (지금은 예시 데이터)
-// 필터·검색어·페이지는 주소에 둔다 → 상세에 갔다가 돌아오거나 새로고침해도 유지된다.
 export default function GuideListPage() {
-  const [params, setParams] = useSearchParams();
-  const status = STATUS_TABS.find((tab) => tab.value === params.get("status"))?.value ?? "ALL";
-  const language = LANGUAGE_OPTIONS.find((o) => o.value === params.get("language"))?.value ?? "ALL";
-  const query = params.get("q") ?? "";
-
-  // 필터를 바꾸면 1페이지로 돌아간다. 기본값은 주소에서 뺀다.
-  const setFilter = (key: "status" | "language" | "q", value: string) => {
-    setParams(
-      (prev) => {
-        const next = new URLSearchParams(prev);
-        if (value === "" || value === "ALL") next.delete(key);
-        else next.set(key, value);
-        next.delete("page");
-        return next;
-      },
-      { replace: true },
-    );
-  };
-  const setPage = (value: number) => {
-    setParams((prev) => {
-      const next = new URLSearchParams(prev);
-      if (value <= 1) next.delete("page");
-      else next.set("page", String(value));
-      return next;
-    });
-  };
+  const { getText, getOption, setFilter, setPage, paginate } = useListParams();
+  const status = getOption("status", STATUS_TABS);
+  const language = getOption("language", LANGUAGE_OPTIONS);
+  const query = getText("q");
 
   const keyword = query.trim().toLowerCase();
   const filtered = mockGuides.filter(
@@ -64,9 +41,7 @@ export default function GuideListPage() {
       (language === "ALL" || g.language === language) &&
       [g.placeName, g.placeId, g.editorName].some((text) => text.toLowerCase().includes(keyword)),
   );
-  const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
-  // 주소의 page가 이상하거나 범위를 넘으면 있는 페이지로 맞춘다.
-  const page = Math.min(Math.max(1, Math.floor(Number(params.get("page"))) || 1), totalPages);
+  const { page, rows } = paginate(filtered, PAGE_SIZE);
 
   return (
     <div className="flex flex-col gap-[24px]">
@@ -115,7 +90,7 @@ export default function GuideListPage() {
           <DataTable
             caption="가이드 검수 목록"
             columns={GUIDE_COLUMNS}
-            rows={filtered.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE)}
+            rows={rows}
             getKey={(g) => g.id}
             emptyText="조건에 맞는 가이드가 없어요."
           />

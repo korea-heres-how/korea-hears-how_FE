@@ -4,6 +4,7 @@ import { getMockGuideDetail } from "../../../api/mocks/admin";
 import AdminButton from "../components/AdminButton";
 import AdminIcon from "../components/AdminIcon";
 import Card from "../components/Card";
+import Notice from "../components/Notice";
 import TextArea from "../components/TextArea";
 import { useAdminOutlet } from "../layout/outletContext";
 import type { GuideContentValue, GuideDetail, ReviewAction, ReviewDecision } from "../types";
@@ -118,11 +119,7 @@ function GuideDetailBody({ initialGuide }: { initialGuide: GuideDetail }) {
         }
       />
 
-      {notice && (
-        <p role="status" className="rounded-[10px] bg-[#E7DCC6]/60 px-[16px] py-[10px] text-[12px] text-[#2B2118]/70">
-          {notice}
-        </p>
-      )}
+      {notice && <Notice>{notice}</Notice>}
 
       <div className="grid grid-cols-1 items-start gap-[20px] xl:grid-cols-[minmax(0,1fr)_366px]">
         <div className="flex min-w-0 flex-col gap-[16px]">

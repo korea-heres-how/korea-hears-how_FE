@@ -3,6 +3,7 @@ import AdminAuthProvider from "./auth/AdminAuthProvider";
 import AdminLoginPage from "./auth/AdminLoginPage";
 import RequireAdmin from "./auth/RequireAdmin";
 import ComingSoonPage from "./ComingSoonPage";
+import GenerationListPage from "./generations/GenerationListPage";
 import GuideDetailPage from "./guides/GuideDetailPage";
 import GuideListPage from "./guides/GuideListPage";
 import AdminLayout from "./layout/AdminLayout";
@@ -20,7 +21,7 @@ export default function AdminApp() {
             <Route path="/admin" element={<OverviewPage />} />
             <Route path="/admin/guides" element={<GuideListPage />} />
             <Route path="/admin/guides/:guideId" element={<GuideDetailPage />} />
-            <Route path="/admin/generations" element={<ComingSoonPage />} />
+            <Route path="/admin/generations" element={<GenerationListPage />} />
             <Route path="/admin/feedbacks" element={<ComingSoonPage />} />
             <Route path="/admin/users" element={<ComingSoonPage />} />
             <Route path="/admin/error-logs" element={<ComingSoonPage />} />

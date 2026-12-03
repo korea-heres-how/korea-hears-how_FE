@@ -27,7 +27,12 @@ export type GenerationSummary = {
   placeId: string;
   language: string;
   status: GenerationStatus;
+  guideId: number | null; // 성공해서 만들어진 가이드
   startedAt: string;
+  completedAt: string | null; // 진행 중이면 null
+  requesterName: string;
+  errorCode: string | null;
+  errorMessage: string | null;
 };
 
 export type FeedbackSummary = {
