@@ -1,13 +1,14 @@
 import { useEffect, useRef, useState } from "react";
-import { useNavigate } from "react-router";
+import { useNavigate, useSearchParams } from "react-router";
 import type { NearbyPlace } from "../../api/map/types";
 import arrowOrange from "../../assets/map/arrow-orange.svg";
 import AiButton from "../../components/AiButton";
 import ErrorToast from "../../components/ErrorToast";
 import { useLanguage, useT } from "../../contexts/language";
 import { useNearbyPlaces } from "../../contexts/nearby";
+import { CATEGORIES, type Category } from "./categories";
 import BottomSheet from "./components/BottomSheet";
-import Header, { type Category } from "./components/header";
+import Header from "./components/header";
 import KakaoMap from "./components/KakaoMap";
 import LocationButton from "./components/LocationButton";
 import NearbyListCard from "./components/NearbyListCard";
@@ -52,7 +53,10 @@ export default function MapPage() {
     reused && area ? { lat: area.latitude, lng: area.longitude } : undefined,
   );
   // 헤더 카테고리 탭: 마커와 카드를 함께 거른다.
-  const [category, setCategory] = useState<Category>("전체");
+  // 상세에 갔다가 뒤로 와도 유지되도록 주소(/map?category=카페)에 둔다. 모르는 값이면 전체로 본다.
+  const [searchParams, setSearchParams] = useSearchParams();
+  const category =
+    CATEGORIES.find((item) => item === searchParams.get("category")) ?? "전체";
   const carouselRef = useRef<HTMLDivElement>(null);
 
   // 지도에 지금 보이는 영역으로 장소를 조회한다. (내 위치가 아니라 지도 화면 기준)
@@ -107,7 +111,15 @@ export default function MapPage() {
   }, [selectedId]);
 
   const changeCategory = (next: Category) => {
-    setCategory(next);
+    // 카테고리를 바꿀 때마다 방문 기록이 쌓이지 않게 지금 주소를 바꿔치기한다.
+    setSearchParams(
+      (prev) => {
+        if (next === "전체") prev.delete("category");
+        else prev.set("category", next);
+        return prev;
+      },
+      { replace: true },
+    );
     // 선택된 장소가 걸러져서 안 보이게 되면 선택을 푼다.
     const selected = places.find((place) => place.id === selectedId);
     if (selected && next !== "전체" && selected.category !== next)
@@ -141,7 +153,7 @@ export default function MapPage() {
           onClose={dismissError}
         />
       )}
-      <Header onCategoryChange={changeCategory} />
+      <Header category={category} onCategoryChange={changeCategory} />
       <div className="relative min-h-0 flex-1 overflow-hidden">
         <KakaoMap
           myLocation={myLocation}

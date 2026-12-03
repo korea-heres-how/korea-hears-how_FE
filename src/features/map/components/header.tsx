@@ -1,30 +1,22 @@
-import { useState } from "react";
 import languageIcon from "../../../assets/map/language.svg";
 import logo from "../../../assets/map/logo.svg";
 import { useLanguage } from "../../../contexts/language";
 import { useCategoryLabel } from "../../../contexts/labels";
-
-const CATEGORIES = ["전체", "관광지", "문화시설", "음식점", "시장", "카페"] as const;
-export type Category = (typeof CATEGORIES)[number];
+import { CATEGORIES, type Category } from "../categories";
 
 type HeaderProps = {
-  onCategoryChange?: (category: Category) => void;
+  category: Category;
+  onCategoryChange: (category: Category) => void;
 };
 
 const size = (px: number) => `min(${px / 16}rem, ${px}px)`;
 
-export default function Header({ onCategoryChange }: HeaderProps) {
+export default function Header({ category, onCategoryChange }: HeaderProps) {
   // 언어는 앱 전체 공통 값(로그인 헤더, 마이페이지 토글과 같이 바뀐다).
   const { language, setLanguage } = useLanguage();
   const categoryLabel = useCategoryLabel();
-  const [category, setCategory] = useState<Category>("전체");
 
   const toggleLanguage = () => setLanguage(language === "ko" ? "en" : "ko");
-
-  const selectCategory = (next: Category) => {
-    setCategory(next);
-    onCategoryChange?.(next);
-  };
 
   return (
     <header className="sticky top-0 z-40 border-b border-[rgba(43,33,24,0.06)] bg-[#FBF5EE] px-[min(1rem,16px)] pt-[min(0.875rem,14px)]">
@@ -70,7 +62,7 @@ export default function Header({ onCategoryChange }: HeaderProps) {
             <button
               key={item}
               type="button"
-              onClick={() => selectCategory(item)}
+              onClick={() => onCategoryChange(item)}
               aria-pressed={isActive}
               className={`relative shrink-0 pb-[min(0.625rem,10px)] text-[min(0.84375rem,13.5px)] leading-[min(1.265625rem,20.25px)] ${
                 isActive
