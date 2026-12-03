@@ -1,5 +1,11 @@
 import type { FeedbackReasonTag } from "../../api/feedback";
-import type { AdminFeedbackType, AdminUserDetail, AdminUserStatus } from "../../api/admin/types";
+import type {
+  AdminFeedbackType,
+  AdminPlaceSyncOutcome,
+  AdminPlaceSyncStatus,
+  AdminUserDetail,
+  AdminUserStatus,
+} from "../../api/admin/types";
 import type { IconName } from "./components/icons";
 import type { GenerationStatus, GuideStatus, ReviewAction, Tone } from "./types";
 
@@ -51,4 +57,17 @@ export const APP_LANGUAGE: Record<AdminUserDetail["appLanguage"], string> = {
   ZH: "中文",
   ES: "Español",
   FR: "Français",
+};
+
+export const SYNC_OUTCOME: Record<AdminPlaceSyncOutcome, { label: string; tone: Tone }> = {
+  COMPLETED: { label: "완료", tone: "green" },
+  PARTIAL_FAILURE: { label: "일부 실패", tone: "orange" },
+  FAILED: { label: "실패", tone: "red" },
+};
+
+export const SYNC_ITEM_STATUS: Record<AdminPlaceSyncStatus, { label: string; tone: Tone }> = {
+  CREATED: { label: "추가", tone: "green" },
+  UPDATED: { label: "갱신", tone: "green" },
+  UNCHANGED: { label: "변경 없음", tone: "gray" },
+  FAILED: { label: "실패", tone: "red" },
 };

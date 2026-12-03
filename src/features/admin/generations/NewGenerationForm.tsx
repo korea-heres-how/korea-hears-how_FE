@@ -3,9 +3,7 @@ import AdminButton from "../components/AdminButton";
 import ChoiceButtons from "../components/ChoiceButtons";
 import IconBox from "../components/IconBox";
 import TextInput from "../components/TextInput";
-
-// 서버 규칙: kto-ko- 뒤에 숫자 1~30자리
-const PLACE_ID_PATTERN = /^kto-ko-[0-9]{1,30}$/;
+import { isPlaceId } from "../placeId";
 
 const LANGUAGES = [
   { value: "한국어", label: "한국어" },
@@ -27,7 +25,7 @@ export default function NewGenerationForm({ onSubmit }: NewGenerationFormProps) 
     e.preventDefault();
     const value = placeId.trim();
     if (!value) return setError("장소 ID를 입력해주세요.");
-    if (!PLACE_ID_PATTERN.test(value)) return setError("kto-ko-숫자 형식으로 입력해주세요.");
+    if (!isPlaceId(value)) return setError("kto-ko-숫자 형식으로 입력해주세요.");
     const message = onSubmit(value, language);
     setError(message);
     if (!message) setPlaceId("");

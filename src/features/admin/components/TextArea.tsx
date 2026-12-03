@@ -11,6 +11,8 @@ type TextAreaProps = {
   error?: string;
   // 카드 제목이 라벨 역할을 하면 라벨을 화면에서 숨긴다.
   hideLabel?: boolean;
+  // ID·코드처럼 고정폭 글꼴로 보여줄 값
+  mono?: boolean;
 };
 
 export default function TextArea({
@@ -22,6 +24,7 @@ export default function TextArea({
   maxLength,
   error,
   hideLabel = false,
+  mono = false,
 }: TextAreaProps) {
   const id = useId();
   return (
@@ -46,6 +49,8 @@ export default function TextArea({
         aria-invalid={!!error}
         aria-describedby={error ? `${id}-error` : undefined}
         className={`block w-full resize-y rounded-[10px] border bg-[#FBF6EA]/40 px-[13px] py-[10px] text-[12px] leading-[20px] text-[#2B2118] outline-none placeholder:text-[#2B2118]/35 focus:border-[#2B2118]/40 ${
+          mono ? "font-mono" : ""
+        } ${
           error ? "border-[#B4453A]/70" : "border-[#2B2118]/15"
         }`}
       />

@@ -135,3 +135,19 @@ export type AdminErrorLogSummary = {
   recent: AdminErrorLog[];
   bySource: Partial<Record<AdminErrorSource, number>>;
 };
+
+export type AdminPlaceSyncOutcome = "COMPLETED" | "PARTIAL_FAILURE" | "FAILED";
+export type AdminPlaceSyncStatus = "CREATED" | "UPDATED" | "UNCHANGED" | "FAILED";
+
+// POST /api/admin/places/sync 응답 data
+export type AdminPlaceSyncResult = {
+  outcome: AdminPlaceSyncOutcome;
+  requestedCount: number;
+  createdCount: number;
+  updatedCount: number;
+  unchangedCount: number;
+  failedCount: number;
+  startedAt: string;
+  completedAt: string;
+  items: { placeId: string; status: AdminPlaceSyncStatus; errorCode: string | null }[];
+};
