@@ -7,14 +7,19 @@ import { GENERATION_STATUS, GUIDE_LANGUAGE } from "../labels";
 import { durationSeconds } from "./duration";
 
 // AI 생성 이력 표의 열
-export const GENERATION_COLUMNS: DataColumn<AdminGeneration>[] = [
+export const generationColumns = (
+  placeName: (g: AdminGeneration) => string | undefined,
+): DataColumn<AdminGeneration>[] => [
   {
     key: "place",
     header: "장소",
     width: "48%",
     render: (g) => (
       <>
-        <p className="truncate font-mono text-[12px] leading-[18px] font-semibold text-[#2B2118]">{g.placeId}</p>
+        <p className="truncate text-[12px] leading-[18px] font-semibold text-[#2B2118]">{placeName(g) ?? g.placeId}</p>
+        {placeName(g) && (
+          <p className="truncate font-mono text-[10.5px] leading-[17px] text-[#2B2118]/40">{g.placeId}</p>
+        )}
         {g.errorCode && (
           <p className="pt-[2px] text-[10.5px] leading-[16px] break-words text-[#B4453A]">
             {g.errorCode}

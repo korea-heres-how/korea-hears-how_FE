@@ -194,7 +194,7 @@ export type AdminGuideCounts = Record<"ALL" | AdminGuideStatus, number>;
 export type AdminGuideContent = Record<string, unknown>;
 
 // GET /api/admin/guides/{guideId} 응답 data 중 쓰는 필드
-// placeName·region은 아직 서버가 주지 않는다. (주면 바로 화면에 나온다)
+// placeName·region은 상세 응답에 없어서 목록 API에서 찾아 채운다. 못 찾으면 없다.
 export type AdminGuideDetail = {
   guideId: number;
   placeId: string;

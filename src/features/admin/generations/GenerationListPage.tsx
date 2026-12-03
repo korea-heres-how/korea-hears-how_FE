@@ -15,9 +15,10 @@ import { formatSeconds } from "../format";
 import { useAdminOutlet } from "../layout/outletContext";
 import { loadPage } from "../loadPage";
 import { useListParams } from "../useListParams";
+import { usePlaceNames } from "../usePlaceNames";
 import { useRemote } from "../useRemote";
 import { averageSeconds } from "./duration";
-import { GENERATION_COLUMNS } from "./generationColumns";
+import { generationColumns } from "./generationColumns";
 import { generationErrorText } from "./generationError";
 import NewGenerationForm from "./NewGenerationForm";
 import RecentDrafts from "./RecentDrafts";
@@ -51,6 +52,9 @@ export default function GenerationListPage() {
   const counts = summary.data?.counts;
   const countText = (key: "ALL" | AdminGenerationStatus) => (counts ? `${counts[key]}건` : "–");
   const average = summary.data ? averageSeconds(summary.data.recentSuccesses) : null;
+
+  const recentDrafts = summary.data?.recentSuccesses.filter((g) => g.guideId !== null).slice(0, RECENT_COUNT);
+  const placeName = usePlaceNames([...(list.data?.items ?? []), ...(recentDrafts ?? [])]);
 
   const reload = () => {
     list.reload();
@@ -127,7 +131,7 @@ export default function GenerationListPage() {
             <div aria-busy={list.loading} className={list.loading ? "opacity-50" : ""}>
               <DataTable
                 caption="AI 생성 이력"
-                columns={GENERATION_COLUMNS}
+                columns={generationColumns(placeName)}
                 rows={list.data.items}
                 getKey={(g) => g.generationId}
                 emptyText="조건에 맞는 생성 이력이 없어요."
@@ -141,7 +145,8 @@ export default function GenerationListPage() {
         <div className="flex min-w-0 flex-col gap-[16px]">
           {role === "SUPER_ADMIN" && <NewGenerationForm onSubmit={requestGeneration} />}
           <RecentDrafts
-            generations={summary.data?.recentSuccesses.filter((g) => g.guideId !== null).slice(0, RECENT_COUNT)}
+            generations={recentDrafts}
+            placeName={placeName}
             error={summary.error}
             onRetry={summary.reload}
           />
