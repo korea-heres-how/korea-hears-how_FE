@@ -59,3 +59,16 @@ export type InvalidCodeReason = "wrong" | "expired" | "tooMany";
 // - photo: 프로필 사진이 거부됨 (형식·용량·크기)
 // - other: 그 밖의 실패
 export type SignupFailReason = "taken" | "tokenExpired" | "photo" | "other";
+
+// ---- 비밀번호 찾기 ----
+
+// 비밀번호 재설정 인증번호 검증 응답 data 중 쓰는 필드
+export type PasswordResetVerificationResponse = {
+  resetToken: string; // 새 비밀번호 저장에 쓰는 일회용 토큰 (로그·URL·영구 저장 금지)
+};
+
+// 새 비밀번호 저장 실패 종류
+// - tokenExpired: 재설정 토큰이 만료·무효 (PASSWORD_RESET_TOKEN_INVALID) → 이메일 인증부터 다시
+// - invalidPassword: 서버 비밀번호 규칙(영문·숫자 포함 8~72자)에 맞지 않음 (INVALID_INPUT)
+// - other: 그 밖의 실패
+export type PasswordResetFailReason = "tokenExpired" | "invalidPassword" | "other";

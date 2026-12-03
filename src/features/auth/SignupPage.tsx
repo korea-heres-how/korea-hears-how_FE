@@ -1,6 +1,6 @@
 import { useCallback, useState } from "react";
 import { useNavigate } from "react-router";
-import { InvalidCodeError } from "../../api/auth";
+import { InvalidCodeError } from "../../api/auth/invalidCode";
 import {
   SignupFailedError,
   sendSignupCode,

@@ -1,5 +1,5 @@
 import { type FormEvent, type ReactNode, useEffect, useState } from "react";
-import { InvalidCodeError } from "../../../api/auth";
+import { InvalidCodeError } from "../../../api/auth/invalidCode";
 import findPwd from "../../../assets/auth/find-pwd.svg";
 import notice from "../../../assets/auth/notice.svg";
 import timer from "../../../assets/auth/timer.svg";

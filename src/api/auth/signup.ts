@@ -1,5 +1,5 @@
-import { InvalidCodeError } from "../auth";
 import { ApiError, apiRequest } from "../client";
+import { toCodeError } from "./invalidCode";
 import type {
   SignupBody,
   SignupFailReason,
@@ -34,12 +34,7 @@ export async function verifySignupCode(email: string, code: string): Promise<Sig
       body: { email, code },
     });
   } catch (e) {
-    if (e instanceof ApiError) {
-      if (e.code === "VERIFICATION_INVALID") throw new InvalidCodeError("wrong");
-      if (e.code === "VERIFICATION_EXPIRED") throw new InvalidCodeError("expired");
-      if (e.code === "VERIFICATION_ATTEMPTS_EXCEEDED") throw new InvalidCodeError("tooMany");
-    }
-    throw e;
+    throw toCodeError(e);
   }
 }
 

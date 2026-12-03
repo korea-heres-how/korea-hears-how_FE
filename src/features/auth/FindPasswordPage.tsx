@@ -1,6 +1,12 @@
 import { useCallback, useState } from "react";
 import { useNavigate } from "react-router";
-import { InvalidCodeError, resetPassword, sendResetCode, verifyResetCode } from "../../api/auth";
+import { InvalidCodeError } from "../../api/auth/invalidCode";
+import {
+  PasswordResetFailedError,
+  resetPassword,
+  sendResetCode,
+  verifyResetCode,
+} from "../../api/auth/passwordReset";
 import open from "../../assets/auth/open.svg";
 import ErrorToast from "../../components/ErrorToast";
 import { useT } from "../../contexts/language";
@@ -21,9 +27,10 @@ export default function FindPasswordPage() {
   const t = useT();
   const [step, setStep] = useState<Step>("email");
   const [email, setEmail] = useState("");
-  const [code, setCode] = useState("");
+  // 인증번호 확인 후 받은 일회용 재설정 토큰. 화면 상태에만 두고 저장하지 않는다.
+  const [resetToken, setResetToken] = useState("");
   // 팝업 종류만 저장해서, 언어를 바꾸면 문구도 같이 바뀌게 한다.
-  const [toast, setToast] = useState<"" | "send" | "verify" | "reset">("");
+  const [toast, setToast] = useState<"" | "send" | "verify" | "reset" | "tokenExpired" | "invalidPassword">("");
   const closeToast = useCallback(() => setToast(""), []);
   const toastMessage = {
     "": "",
@@ -39,6 +46,14 @@ export default function FindPasswordPage() {
       "비밀번호를 바꾸지 못했어요. 잠시 후 다시 시도해 주세요.",
       "Couldn't change your password. Please try again in a moment.",
     ),
+    tokenExpired: t(
+      "인증 시간이 지났어요. 이메일 인증을 다시 해주세요.",
+      "Your verification has expired. Please verify your email again.",
+    ),
+    invalidPassword: t(
+      "영문, 숫자를 포함해 8자 이상 72자 이하로 입력해주세요.",
+      "Use 8 to 72 characters, including letters and numbers.",
+    ),
   }[toast];
 
   // 서버 요청이 실패하면 위쪽 팝업으로 알리고, 단계 화면이 로딩을 풀 수 있게 오류를 다시 던진다.
@@ -46,7 +61,16 @@ export default function FindPasswordPage() {
     try {
       await action();
     } catch (e) {
-      if (!(e instanceof InvalidCodeError)) setToast(fail);
+      if (e instanceof PasswordResetFailedError && e.reason !== "other") {
+        setToast(e.reason);
+        // 재설정 토큰(5분)이 끝났으면 이메일 인증부터 다시 한다.
+        if (e.reason === "tokenExpired") {
+          setResetToken("");
+          setStep("email");
+        }
+      } else if (!(e instanceof InvalidCodeError)) {
+        setToast(fail);
+      }
       throw e;
     }
   };
@@ -54,7 +78,11 @@ export default function FindPasswordPage() {
   const handleBack = () => {
     if (step === "email") navigate("/login");
     else if (step === "code") setStep("email");
-    else if (step === "password") setStep("code");
+    else if (step === "password") {
+      // 인증번호는 이미 써서 다시 쓸 수 없으므로 이메일 단계로 돌아간다.
+      setResetToken("");
+      setStep("email");
+    }
   };
 
   return (
@@ -99,8 +127,7 @@ export default function FindPasswordPage() {
           )}
           onVerify={(value) =>
             request(async () => {
-              await verifyResetCode(email, value);
-              setCode(value);
+              setResetToken(await verifyResetCode(email, value));
               setStep("password");
             }, "verify")
           }
@@ -116,7 +143,8 @@ export default function FindPasswordPage() {
           submitLabel={t("비밀번호 변경", "Change password")}
           onSubmit={(password) =>
             request(async () => {
-              await resetPassword(email, code, password);
+              await resetPassword(email, resetToken, password);
+              setResetToken("");
               setStep("done");
             }, "reset")
           }
