@@ -1,3 +1,4 @@
+import type { FeedbackReasonTag } from "../../api/feedback";
 import type { AdminUserDetail, AdminUserStatus } from "../../api/admin/types";
 import type { IconName } from "./components/icons";
 import type { ErrorSeverity, FeedbackType, GenerationStatus, GuideStatus, ReviewAction, Tone } from "./types";
@@ -24,8 +25,16 @@ export const GENERATION_STATUS: Record<GenerationStatus, { label: string; tone: 
 
 export const FEEDBACK_TYPE: Record<FeedbackType, { label: string; icon: IconName }> = {
   GUIDE: { label: "가이드", icon: "book" },
-  CHATBOT: { label: "챗봇", icon: "robot" },
-  SIGN: { label: "안내문", icon: "document" },
+  AI_CHAT: { label: "챗봇", icon: "robot" },
+  SIGN_SCAN: { label: "안내문", icon: "document" },
+};
+
+// 사용자 앱의 "어떤 점이 아쉬웠나요?" 선택지와 같은 문구
+export const FEEDBACK_REASON: Record<FeedbackReasonTag, string> = {
+  WRONG_INFO: "잘못된 정보",
+  HARD_TO_UNDERSTAND: "이해하기 어려움",
+  NOT_MATCH_PLACE: "실제 장소와 다름",
+  OTHER: "기타",
 };
 
 export const ERROR_SEVERITY: Record<ErrorSeverity, { label: string; tone: Tone; icon: IconName }> = {
